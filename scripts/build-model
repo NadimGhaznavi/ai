@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+site=false
+if [[ ${1:-} == --site ]]; then
+  site=true
+  shift
+fi
+if (( $# == 0 )); then
+  echo "Usage: scripts/build-model [--site] docs/up/FILE.md [...]" >&2
+  exit 2
+fi
+
+python=.venv-model/bin/python
+if [[ ! -x $python ]]; then
+  echo "Set up the BMUml environment first (see docs/up/README.md)." >&2
+  exit 1
+fi
+
+if [[ $site == true ]]; then
+  exec "$python" -m bmuml.pages --site --project "AI Projects" \
+    --repository "${GITHUB_REPOSITORY:?}" --revision "${GITHUB_SHA:?}" \
+    --output pages/model -- "$@"
+fi
+
+output=$(mktemp -d "${TMPDIR:-/tmp}/ai-model.XXXXXXXX")
+"$python" -m bmuml.pages --project "AI Projects" --revision "Working tree" \
+  --output "$output" -- "$@"
+echo "Open $output/index.html"

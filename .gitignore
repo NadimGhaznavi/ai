@@ -1,5 +1,10 @@
 __pycache__
 sim_data
 .venv
+/.venv-model/
+/pages/model/
+/_site/
+/.jekyll-cache/
+/.jekyll-metadata
 sim_plots
 snake_venv
