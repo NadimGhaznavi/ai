@@ -1,103 +1,58 @@
 ---
-title: AI Projects
+title: "From playing Snake to building software"
 layout: single
-classes: wide
-author_profile: true
+lang: en
+locale: en-US
+language_name: English
+translation_key: ai-home
+permalink: /
 ---
 
-## Introduction and Scope
+I was telling one of my daughters about an experiment I had running. One AI
+was learning to play Snake and a second AI was trying to coach it. By the
+end of the conversation, I’d promised her a version she could play around
+with herself.
 
-This site is all about AI, machine learning, and neural networks. I have 
-created it to house my ongoing learning process and to showcase projects 
-that I'm working on.
+That’s how [Simple Snake](https://simplesnake.osoyalce.com/) came about.
+You can play a few games, hand the controls to a neural network and see how
+long it takes to beat your best score.
 
----
+There’s another AI involved in [that story](https://blog.osoyalce.com/journal/simple-snake-project/).
+It helped me write the game.
 
-## Newer and Current Projects
+## How I work with AI at Bear & Moose
 
-<table class="projects-table" aria-label="Newer and current AI projects">
-  <tbody>
-    <tr>
-      <td>
-        <div><b><i>AI Dev Skillset</i></b></div>
-        <a class="project-site" href="https://bmforge.osoyalce.com">
-          <img src="{{ '/images/bmforge.png' | relative_url }}" alt="BMForge logo" loading="lazy">
-          <span>BMForge</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/bmforge">GitHub Repo</a></div>
-      </td>
-      <td>
-        <div><b><i>Media Organizer</i></b></div>
-        <a class="project-site" href="https://r3el.osoyalce.com">
-          <img src="{{ '/images/r3el.png' | relative_url }}" alt="R3el logo" loading="lazy">
-          <span>R3el</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/r3el">GitHub Repo</a></div>
-      </td>
-      <td>
-        <div><b><i>Live Ax3l Data</i></b></div>
-        <a class="project-site" href="https://snakeweb.osoyalce.com">
-          <img src="{{ '/images/ax3l-live.png' | relative_url }}" alt="Ax3l Live logo" loading="lazy">
-          <span>Ax3l Live</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/snake-web-code">GitHub Repo</a></div>
-      </td>
-      <td>
-        <div><b><i>Local LLM Experiment</i></b></div>
-        <a class="project-site" href="https://ax3l.osoyalce.com">
-          <img src="{{ '/images/ax3l.png' | relative_url }}" alt="Ax3l logo" loading="lazy">
-          <span>Ax3l</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/ax3l">GitHub Repo</a></div>
-      </td>
-      <td>
-        <div><b><i>Simulation Server</i></b></div>
-        <a class="project-site" href="https://snakelabserver.osoyalce.com">
-          <img src="{{ '/images/snake-lab-server.png' | relative_url }}" alt="Snake Lab Server logo" loading="lazy">
-          <span>Snake Lab Server</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/snake-lab">GitHub Repo</a></div>
-      </td>
-    </tr>
-    <tr>
-      <td>
-        <div><b><i>AI RL Sandbox</i></b></div>
-        <a class="project-site" href="https://ai-hydra.readthedocs.io/en/latest/">
-          <img src="{{ '/images/ai-hydra.png' | relative_url }}" alt="AI Hydra logo" loading="lazy">
-          <span>AI Hydra</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/ai_hydra">GitHub Repo</a></div>
-        <div><a class="project-source" href="https://pypi.org/project/ai-hydra/">PyPI Package</a></div>
-      </td>
-      <td>
-        <div><b><i>AI RL Sandbox</i></b></div>
-        <a class="project-site" href="https://snakelab.osoyalce.com/">
-          <img src="{{ '/images/ai-snake-lab.png' | relative_url }}" alt="AI Snake Lab logo" loading="lazy">
-          <span>AI Snake Lab</span>
-        </a>
-        <div><a class="project-source" href="https://github.com/NadimGhaznavi/ai_snake_lab">GitHub Repo</a></div>
-        <div><a class="project-source" href="https://pypi.org/project/ai_snake_lab/">PyPI Package</a></div>
-      </td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-  </tbody>
-</table>
+I use Codex as a programming partner. I tell it what I want someone to be
+able to do. We work through the design together, and Codex writes code and
+runs tests. I review the results and decide what goes into the project.
 
----
+Early on, I spent a lot of time repeating myself. Take something as ordinary
+as connecting to a database. I’d already worked out how I wanted to do that.
+Why was I explaining it all over again every time I started a new project?
 
-## Old Projects
+That’s why I built **BMForge**. I package the decisions I want to reuse as
+skills for Codex. Each skill explains how I do something, gives an example
+and spells out how to check the result. The skills live alongside the code.
 
-- [AI Snake Game]({% link pages/ai-snake-game.md %}) based on Patrick Loeber's [Train an AI to Play Snake Tutorial](https://www.youtube.com/watch?v=L8ypSXwyBds)
-- [AI Flappy Bird]({% link pages/flappy-bird.md %})
-- [Arcade Learning Environment]({% link pages/ale.md %})
+You’re looking at one of them at work. I asked Codex to give this site the
+Bear & Moose look. The project already had a skill that explained which
+theme to use and how to check that old links still work.
 
----
+[Explore BMForge](https://bmforge.osoyalce.com/){: .btn}
+[Why I built it](https://blog.osoyalce.com/journal/bm-forge-project/){: .btn}
 
-## Links
+## What happened to the snake?
 
-* [My website](https://www.osoyalce.com)
-* [My blog](https://blog.osoyalce.com)
-- Richard Sutton's [The Bitter Lesson]({% link pages/bitter-lesson.md %})
+The coach became [Ax3l](https://ax3l.osoyalce.com/). I also put a language
+model to work on a rather different problem. After years of collecting
+movies and TV shows, I needed [R3el](https://r3el.osoyalce.com/) to help
+me find something to watch.
 
+[Take a tour of my AI projects]({{ '/pages/projects/' | relative_url }}){: .btn}
+
+My early notes are still here, too. I wrote about
+[teaching Snake to play]({{ '/pages/ai-snake-game/' | relative_url }}),
+[Flappy Bird]({{ '/pages/flappy-bird/' | relative_url }}) and
+[experimenting with Atari games]({{ '/pages/ale/' | relative_url }}).
+I’ve also kept Richard Sutton’s essay
+[The Bitter Lesson]({{ '/pages/bitter-lesson/' | relative_url }}).

@@ -1,8 +1,10 @@
 ---
-title: Arcade Learning Environment
-layout: single
-classes: wide
-author_profile: true
+title: "Arcade Learning Environment"
+lang: en
+locale: en-US
+language_name: English
+translation_key: ai-ale
+permalink: /pages/ale/
 ---
 
 ## Table of Contents
@@ -63,4 +65,4 @@ In using the ALE, I'd like to cite the following two reference articles which we
 
 --- 
 
-[Back](/)
+[AI at Bear & Moose]({{ '/' | relative_url }})

@@ -1,8 +1,10 @@
 ---
-title: Flappy Bird
-layout: single
-classes: wide
-author_profile: true
+title: "Flappy Bird"
+lang: en
+locale: en-US
+language_name: English
+translation_key: ai-flappy-bird
+permalink: /pages/flappy-bird/
 ---
 
 ## Table of Contents
@@ -141,7 +143,7 @@ The *choose best calculated action* is the best Q value.
 
 ## Conclusion and Lessons Learned
 
-The *Flappy Bird* tutorial helped me gain a better, more theoretical, understanding of Linear Q Networks. I also learned about using YAML for configuration management. YAML is a bit better than using the Python ConfigParser which I used in my [AI Snake Game](https://ai.osoyalce.com/pages/ai-snake-game.html). It provides support for booleans and nested configuration elements including lists.
+The *Flappy Bird* tutorial helped me gain a better, more theoretical, understanding of Linear Q Networks. I also learned about using YAML for configuration management. YAML is a bit better than using the Python ConfigParser which I used in my [AI Snake Game]({{ '/pages/ai-snake-game/' | relative_url }}). It provides support for booleans and nested configuration elements including lists.
 
 I have also learned how to include *LaTeX* into my GitHub Pages website as showcased on this page as well as some tricks for using Visual Studio Code, which is my preferred *Integrated Development Environment* (IDE).
 
@@ -156,9 +158,9 @@ I am exploring strategies to have the AI develop new, better strategies, but so 
 * [Implement Deep Q-Learning with PyTorch and Train Flappy Bird! DQN PyTorch](https://www.youtube.com/watch?v=arR7KzlYs4w&list=PL58zEckBH8fCMIVzQCRSZVPUp3ZAVagWi&index=1&ab_channel=JohnnyCode)
 * [Flappy Bird Gymnasium on GitHub](https://github.com/markub3327/flappy-bird-gymnasium)
 * [Tutorial Code on GitHub](https://github.com/johnnycode8/dqn_pytorch/blob/main/)
-* [AI Snake Game](https://ai.osoyalce.com/ai/ai-snake-game.html)
-* [The Flappy Bird code in my GitHub repository](#https://github.com/NadimGhaznavi/ai/tree/main/flappy_bird)
+* [AI Snake Game]({{ '/pages/ai-snake-game/' | relative_url }})
+* [The Flappy Bird code in my GitHub repository](https://github.com/NadimGhaznavi/ai/tree/main/flappy_bird)
 
 ---
 
-[Back](/)
+[AI at Bear & Moose]({{ '/' | relative_url }})

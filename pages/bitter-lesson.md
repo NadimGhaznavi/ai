@@ -1,8 +1,10 @@
 ---
-Title: The Bitter Lesson
-layout: single
-classes: wide
-author_profile: true
+title: "The Bitter Lesson"
+lang: en
+locale: en-US
+language_name: English
+translation_key: ai-bitter-lesson
+permalink: /pages/bitter-lesson/
 ---
 
 ## Introduction
@@ -38,4 +40,4 @@ The second general point to be learned from the bitter lesson is that the actual
 
 ---
 
-[Back](/)
+[AI at Bear & Moose]({{ '/' | relative_url }})

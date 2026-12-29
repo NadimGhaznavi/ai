@@ -1,8 +1,10 @@
 ---
-title: AI Snake Game
-layout: single
-classes: wide
-author_profile: true
+title: "AI Snake Game"
+lang: en
+locale: en-US
+language_name: English
+translation_key: ai-snake-game
+permalink: /pages/ai-snake-game/
 ---
 
 ## Table of Contents
@@ -17,7 +19,7 @@ author_profile: true
 * [Running the AI Snake Game](#running-the-ai-snake-game)
 * [Keyboard Shortcuts](#keyboard-shortcuts)
 * [The Reward System](#the-reward-system)
-* [Codebase Architectures](#codebase-architectures)
+* [Codebase Architecture](#codebase-architecture)
 * [Neural Network Architectures](#neural-network-architectures)
   * [Failed Architectures - L2](#failed-architectures-l2)
   * [Failed Architectures - L10](#failed-architectures-l10)
@@ -33,7 +35,7 @@ author_profile: true
 * [Matplotlib CNN Feature Maps](#matplotlib-cnn-feature-maps)
 * [Highscore Files](#highscore-files)
 * [Limitations and Lessons Learned](#limitations-and-lessons-learned)
-* [Links](#Links)
+* [Links](#links)
 * [Credits and Acknowledgements](#credits-and-acknowledgements)
 
 ---
@@ -42,9 +44,9 @@ author_profile: true
 
 This project is based on the classic *Snake Game* where the player uses the arrow keys to control a snake.
 
-![AI Snake Game Screenshot](/assets/images/snake/ai_snake_game.png)
+![AI Snake Game Screenshot]({{ '/assets/images/snake/ai_snake_game.png' | relative_url }})
 
-As the snake moves, the goal of the game is to maneuver the snake so that it *eats* the food. Every time the snake eats a block of food it grows one segment. The game ends when the snake hits the edge of the screen or the food. The score corresponds to the number of food chunks the snake has eaten.
+As the snake moves, the goal of the game is to maneuver the snake so that it *eats* the food. Every time the snake eats a block of food it grows one segment. The game ends when the snake hits the edge of the screen or runs into its own body. The score corresponds to the number of food chunks the snake has eaten.
 
 The AI Snake Game has an AI controlling the snake. At the beginning of the game the AI is pretty terrible, but after about twenty-five games it has a length of eight and after a couple hundred or more games it can achieve scores of forty or more!
 
@@ -97,7 +99,7 @@ This project is written in Python. It uses the following components:
 
 I strongly recommend setting up a *virtual environment* to run and modify the *AI Snake Game*. You will need Python installed in order to do this. By using a virtual environment you won't be altering the overall state of your Python installation. This will avoid screwing up programs and components on your system that use Python.
 
-While you can easily run this on Windows, the instructions I have provided are for Linux as that is my preferred operating system. If you are running on Windows, you might want to follow the links in [technical components](#technical-components) section of this page and use information from those sites on setting up your environment. In particular, the [PyTorch](#https://pytorch.org/get-started/locally/) component.
+While you can easily run this on Windows, the instructions I have provided are for Linux as that is my preferred operating system. If you are running on Windows, you might want to follow the links in [technical components](#technical-components) section of this page and use information from those sites on setting up your environment. In particular, the [PyTorch](https://pytorch.org/get-started/locally/) component.
 
 The command below creates a virtual environment called *ai_dev* in your current working directory.
 
@@ -201,6 +203,8 @@ At the end of each move, the AI Snake Game simulation calls the AI Agent's `trai
 ## Codebase Architecture
 
 The `AISim.py` is the main front end to the AI Snake Game. It's the code that you need to execute in order to run a simulation. 
+
+## Neural Network Architectures
 
 I initially implemented a neural network architecture with three blocks; B1, B2, B3. By using the `--b1_nodes`, `--b1_layers`, `--b2_nodes` and so on, you can configure the number of nodes and layers in each block when you start the simulation. I have refactored the code a number of times since. Now most settings are configured in a YAML file.
 
@@ -433,7 +437,7 @@ Game Number,High Score
 
 The `AISim.py` front end launches a Matplotlib window that graphs out game score and average game score as the simulation runs. It also shows a bitmap representation of the board that the game maintains internally (and provides to the CNN and CNNR models as a state map). The reason the game was lost is either  because the snake hit the wall or the edge of the board, because the snake collided with itself or because the maximum number of moves was exceeded. These metrics are plotted as well in the bottom right bar chart. The distribution of scores is also shown in the bottom right bar chart.
 
-![Screenshot of the Matplotlib Game Score Graph](/assets/images/snake/ai_metrics.png)
+![Screenshot of the Matplotlib Game Score Graph]({{ '/assets/images/snake/ai_metrics.png' | relative_url }})
 
 ---
 
@@ -443,7 +447,7 @@ If you use the ```cnnr``` model type, the code will also create and update a gri
 
 Obviously the way **I** interpret these images is totally different than how the AI uses that data. So these images are mostly useful in identifying CNN hyperparameters which are bad. For example blank feature maps or feature maps with visual elements that don't correspond to anything in the image.
 
-![Screenshot of the Matplotlib CNN Feature Maps](/assets/images/snake/cnn_feature_maps.png)
+![Screenshot of the Matplotlib CNN Feature Maps]({{ '/assets/images/snake/cnn_feature_maps.png' | relative_url }})
 
 ---
 
@@ -455,7 +459,7 @@ The strategy that the AI develops is to circle around the edge of the board. Onc
 
 Modifying the reward system to include a small reward for moving towards the food and moving away from the food broke this pattern.
 
-I found a paper, [Playing Atari with Deep Reinforcement Learning](#https://arxiv.org/pdf/1312.5602) which seems to identify and address this problem. Here's the first paragraph from the introduction:
+I found a paper, [Playing Atari with Deep Reinforcement Learning](https://arxiv.org/pdf/1312.5602) which seems to identify and address this problem. Here's the first paragraph from the introduction:
 
 *"Learning to control agents directly from high-dimensional sensory inputs like vision and speech is one of the long-standing challenges of reinforcement learning (RL). Most successful RL applications that operate on these domains have relied on hand-crafted features combined with linear value functions or policy representations. Clearly, the performance of such systems heavily relies on the quality of the feature representation."*
 
@@ -471,9 +475,9 @@ Food for thought!!! :)
 
 ## Links
 
-* [This page](https://ai.osoyalce.com/pages/ai-snake-game.html)
+* [This page]({{ '/pages/ai-snake-game/' | relative_url }})
 * [My code on GitHub](https://github.com/NadimGhaznavi/ai)
-* [AI Snake Game Tutorial on YouTube](https://ai.osoyalce.com/pages/ai-snake-game.html#limitations)
+* [AI Snake Game Tutorial on YouTube](https://www.youtube.com/watch?v=L8ypSXwyBds)
 * [Patrick Loeber's code on GitHub](https://github.com/patrickloeber/snake-ai-pytorch)
 
 ---
@@ -486,5 +490,4 @@ Thank you Patrick!!! You are amazing!!!! :)
 
 ---
 
-[Back](/)
-
+[AI at Bear & Moose]({{ '/' | relative_url }})

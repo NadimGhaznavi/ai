@@ -1,4 +1,8 @@
-# BMUml diagrams for AI Projects
+# AI Projects
+
+- [UC-01 · Explore AI at Bear & Moose](UC-01.md)
+
+## BMUml diagrams
 
 Use Python 3.10 or newer. Run these commands from the repository root to
 set up the documentation environment on a new checkout.
@@ -12,7 +16,7 @@ python3 -m venv .venv-model
 
 Write each view as a titled JSON object in a `json bmuml` fenced block
 under `docs/up/`. See the [worked example](../../.agents/skills/bmforge-up-docs/references/example.md).
-For example, after creating `docs/up/UC-01.md`, run
+For example, after adding a diagram to `docs/up/UC-01.md`, run
 
 ```sh
 scripts/build-model docs/up/UC-01.md
