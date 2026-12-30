@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 60 1536 896" role="img" aria-labelledby="title desc" xml:lang="en">
+  <title id="title">BMForge — One architect, three applications and a shared K3s cluster</title>
+  <desc id="desc">The architect directs three Codex agents and separately authorizes IT operations. BMDynIP, MyCount and DevLog each pin skills from the BMForge library and own their code and tests in separate GitHub repositories. Agents request services from BMOps using Kerberos. BMOps uses FreeIPA for credentials and certificates and manages approved container rollouts to K3s. The applications run independently of BMForge.</desc>
+  <metadata>BMFORGE_COMPONENT {"id":"bmforge.graphics","spec_version":"0.1.0"} • bear-and-moose</metadata>
+  <defs>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#171A21" />
+      <stop offset="1" stop-color="#101319" />
+    </linearGradient>
+    <linearGradient id="edge" x2="1" y2="1">
+      <stop stop-color="#FFAA32" />
+      <stop offset=".55" stop-color="#FF8000" />
+    </linearGradient>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="22" markerHeight="20" refX="20" refY="10" orient="auto">
+      <path d="M0 0 21 10 0 20 4 10Z" fill="#F5F5F5" />
+    </marker>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="person" viewBox="0 0 64 64">
+      <circle cx="32" cy="18" r="12" />
+      <path d="M9 57v-3c0-24 46-24 46 0v3Z" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="agent" viewBox="0 0 64 64">
+      <rect x="8" y="17" width="48" height="38" rx="8" />
+      <path d="M32 17V6m-4 0h8M21 29v5m22-5v5M25 44h14M3 30v12m58-12v12" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="book" viewBox="0 0 64 64">
+      <path d="M32 15Q21 6 5 10v40q16-4 27 5 11-9 27-5V10Q43 6 32 15v40M14 22l9 2m-9 9 9 2m18-11 9-2m-9 13 9-2" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="code" viewBox="0 0 64 64">
+      <rect x="4" y="7" width="56" height="50" rx="6" />
+      <path d="M5 20h54M13 14h1m7 0h1M21 31l-8 8 8 8m22-16 8 8-8 8M35 28l-6 22" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="server" viewBox="0 0 64 64">
+      <rect x="5" y="7" width="54" height="21" rx="4" />
+      <rect x="5" y="36" width="54" height="21" rx="4" />
+      <path d="M14 17h1m8 0h1m15 0h11M14 46h1m8 0h1m15 0h11" />
+    </symbol>
+    <symbol fill="none" stroke="#FF8000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" id="message" viewBox="0 0 64 64">
+      <rect x="5" y="12" width="54" height="40" rx="5" />
+      <path d="M7 15l25 21 25-21" />
+    </symbol>
+  </defs>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #F5F5F5; font-size: 32px; font-weight: 700 }
+    .project { font-size: 72px }
+    .view { font-size: 40px; font-weight: 400; fill: #B5B5B8 }
+    .note { font-size: 26px; fill: #B5B5B8; font-weight: 400 }
+    .label { font-size: 26px; font-weight: 400 }
+    .accent { fill: #FFAA32; font-size: 26px }
+    .group { fill: #101319; stroke: #FF8000; stroke-width: 5 }
+    .internal, .external { fill: url(#panel); stroke: url(#edge); stroke-width: 5 }
+    .external { stroke: #686B70 }
+    .link, .return { stroke: #F5F5F5; stroke-width: 4; fill: none; stroke-linejoin: round; marker-end: url(#arrow) }
+    .return { stroke-dasharray: 12 8 }
+    .divider { stroke: #686B70; stroke-width: 3; stroke-dasharray: 10 9; fill: none }
+  </style>
+  <rect width="1536" height="1024" fill="#0B0E14" />
+  <g id="content">
+    <g id="architect">
+      <rect class="external" x="409" y="90" width="432" height="122" rx="55" />
+      <use xlink:href="#person" x="434" y="113" width="76" height="76" />
+      <text x="532" y="143">Architect</text>
+      <text class="note" x="532" y="181">Design decisions</text>
+    </g>
+    <g id="bmdynip" text-anchor="middle">
+      <rect class="group" x="142" y="302" width="294" height="374" rx="26" />
+      <text x="289" y="352">BMDynIP</text>
+      <g id="bmdynip-agent">
+        <use xlink:href="#agent" x="167" y="378" width="46" height="46" />
+        <text class="label" x="316" y="410">Codex agent</text>
+      </g>
+      <g id="bmdynip-skills">
+        <text class="accent" x="289" y="530">Pinned skills</text>
+      </g>
+      <g id="bmdynip-repo">
+        <rect class="external" x="158" y="555" width="262" height="102" rx="20" />
+        <use xlink:href="#code" x="176" y="570" width="40" height="40" />
+        <text class="label" x="311" y="599">GitHub repo</text>
+        <text class="note" x="289" y="636">Code and tests</text>
+      </g>
+    </g>
+    <g id="mycount" text-anchor="middle">
+      <rect class="group" x="478" y="302" width="294" height="374" rx="26" />
+      <text x="625" y="352">MyCount</text>
+      <g id="mycount-agent">
+        <use xlink:href="#agent" x="503" y="378" width="46" height="46" />
+        <text class="label" x="652" y="410">Codex agent</text>
+      </g>
+      <g id="mycount-skills">
+        <text class="accent" x="625" y="530">Pinned skills</text>
+      </g>
+      <g id="mycount-repo">
+        <rect class="external" x="494" y="555" width="262" height="102" rx="20" />
+        <use xlink:href="#code" x="512" y="570" width="40" height="40" />
+        <text class="label" x="647" y="599">GitHub repo</text>
+        <text class="note" x="625" y="636">Code and tests</text>
+      </g>
+    </g>
+    <g id="devlog" text-anchor="middle">
+      <rect class="group" x="814" y="302" width="294" height="374" rx="26" />
+      <text x="961" y="352">DevLog</text>
+      <g id="devlog-agent">
+        <use xlink:href="#agent" x="839" y="378" width="46" height="46" />
+        <text class="label" x="988" y="410">Codex agent</text>
+      </g>
+      <g id="devlog-skills">
+        <text class="accent" x="961" y="530">Pinned skills</text>
+      </g>
+      <g id="devlog-repo">
+        <rect class="external" x="830" y="555" width="262" height="102" rx="20" />
+        <use xlink:href="#code" x="848" y="570" width="40" height="40" />
+        <text class="label" x="983" y="599">GitHub repo</text>
+        <text class="note" x="961" y="636">Code and tests</text>
+      </g>
+    </g>
+    <g id="library" text-anchor="middle">
+      <rect class="external" x="1202" y="90" width="290" height="396" rx="30" />
+      <use xlink:href="#book" x="1301" y="124" width="92" height="92" />
+      <text x="1347" y="264">BMForge</text>
+      <text class="note" x="1347" y="307">Standards library</text>
+      <path class="divider" d="M1224 342H1470" />
+      <text class="label" x="1347" y="390">Each project pins</text>
+      <text class="label" x="1347" y="430">its own copy</text>
+    </g>
+    <g id="bmops">
+      <rect class="internal" x="381" y="772" width="488" height="146" rx="36" />
+      <use xlink:href="#server" x="415" y="809" width="72" height="72" />
+      <text x="516" y="834">BMOps</text>
+      <text class="note" x="662" y="833">IT services</text>
+      <text class="label" x="516" y="879">Requests via <tspan class="accent">Kerberos</tspan>
+      </text>
+    </g>
+    <g id="freeipa" text-anchor="middle">
+      <rect class="external" x="1202" y="523" width="290" height="153" rx="24" />
+      <text x="1347" y="569">FreeIPA</text>
+      <text class="note" x="1347" y="615">Credentials and</text>
+      <text class="note" x="1347" y="650">TLS certificates</text>
+    </g>
+    <g id="k3s" text-anchor="middle">
+      <rect class="external" x="1202" y="713" width="290" height="205" rx="24" />
+      <use xlink:href="#server" x="1241" y="735" width="56" height="56" />
+      <use xlink:href="#server" x="1319" y="735" width="56" height="56" />
+      <use xlink:href="#server" x="1397" y="735" width="56" height="56" />
+      <text x="1347" y="835">K3s cluster</text>
+      <text class="note" x="1347" y="882">Runs containers</text>
+    </g>
+    <g id="relationships" text-anchor="middle">
+      <path id="authorize" class="link" d="M409 122C130 122 78 212 78 488S130 883 372 883" />
+      <text class="label" transform="translate(55 490) rotate(-90)">Authorizes operations</text>
+      <path id="direct-bmdynip" class="link" d="M410 181Q289 196 289 293" />
+      <path id="direct-mycount" class="link" d="M625 218V293" />
+      <path id="direct-devlog" class="link" d="M840 181Q961 196 961 293" />
+      <text class="label" x="723" y="265">Directs</text>
+      <path id="pin-bmdynip" class="link" d="M1196 452H333Q289 452 289 494" />
+      <path id="pin-mycount" class="link" d="M669 452Q625 452 625 494" />
+      <path id="pin-devlog" class="link" d="M1005 452Q961 452 961 494" />
+      <path id="request-bmdynip" class="link" d="M289 682Q289 808 372 808" />
+      <path id="request-mycount" class="link" d="M625 682V763" />
+      <path id="request-devlog" class="link" d="M961 682Q961 808 878 808" />
+      <path id="provision" class="link" d="M875 840C1155 840 1096 599 1193 599" />
+      <path id="deploy" class="link" d="M875 897Q1128 897 1193 862" />
+      <text class="label" x="1064" y="865">Rollout</text>
+    </g>
+  </g>
+</svg>

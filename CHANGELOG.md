@@ -5,11 +5,15 @@
 ### Summary
 
 Visitors can read how I use AI at Bear & Moose and follow the experiments
-from Snake to Ax3l. Authors can preview interactive UML diagrams offline
-and build the same views for GitHub Pages.
+from Snake to Ax3l. The BMForge diagram shows how I direct three agents
+and decide when to deploy their work. Authors can preview interactive UML
+diagrams offline and build the same views for GitHub Pages.
 
 ### Added
 
+- Link the full-size BMForge diagram from the homepage and introduce
+  BMDynIP, MyCount and DevLog in the story. Keep a local copy so readers
+  can open the diagram independently of the BMForge site.
 - Added a BMUml 1.6.0 documentation environment and a build command that
   takes an explicit list of Markdown files. Pages builds link each diagram
   to its source lines at the build revision.

@@ -38,6 +38,14 @@ You’re looking at one of them at work. I asked Codex to give this site the
 Bear & Moose look. The project already had a skill that explained which
 theme to use and how to check that old links still work.
 
+I’m the architect in this diagram. When I switch from working on
+[BMDynIP](https://bmdynip.osoyalce.com/) to [MyCount](https://mycount.osoyalce.com/)
+or [DevLog](https://devlog.osoyalce.com/), each project has its own Codex
+agent, skills and GitHub repository. The agent can ask BMOps to deploy a
+new version. I decide when it goes live.
+
+[![One architect directs three project agents. Each uses its own copy of BMForge skills. BMOps handles requests through Kerberos, uses FreeIPA for credentials and deploys approved containers to K3s.]({{ '/pages/images/project-skills.en.svg' | relative_url }}){: width="1536"}]({{ '/pages/images/project-skills.en.svg' | relative_url }})
+
 [Explore BMForge](https://bmforge.osoyalce.com/){: .btn}
 [Why I built it](https://blog.osoyalce.com/journal/bm-forge-project/){: .btn}
 
