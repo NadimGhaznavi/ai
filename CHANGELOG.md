@@ -20,6 +20,7 @@ diagrams offline and build the same views for GitHub Pages.
 
 ### Changed
 
+- Rename the sidebar link from “My Website” to “Bear & Moose” and keep its destination unchanged.
 - Adopt the Bear & Moose theme and main-branch Pages workflow. Replace the
   project grid with the story behind BMForge and a tour of the AI projects.
   Use the supplied BMAI logo for the masthead and favicon.
