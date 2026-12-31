@@ -1,6 +1,11 @@
 # AI Projects
 
 - [UC-01 · Explore AI at Bear & Moose](UC-01.md)
+- [UC-02 · Choose a codename for a release](UC-02.md)
+
+## Shared components
+
+- [Codex adapter](codex-adapter.md) · [Install the local tools](local-apps.md)
 
 ## BMUml diagrams
 
@@ -16,10 +21,10 @@ python3 -m venv .venv-model
 
 Write each view as a titled JSON object in a `json bmuml` fenced block
 under `docs/up/`. See the [worked example](../../.agents/skills/bmforge-up-docs/references/example.md).
-For example, after adding a diagram to `docs/up/UC-01.md`, run
+Preview the [Codex adapter sequence](codex-adapter.md) with
 
 ```sh
-scripts/build-model docs/up/UC-01.md
+scripts/build-model docs/up/codex-adapter.md
 ```
 
 Open the printed HTML file directly. Pass additional Markdown files in
