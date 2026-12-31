@@ -11,6 +11,7 @@ diagrams offline and build the same views for GitHub Pages.
 
 ### Added
 
+- Add the AI release script to check the reviewed commit, update version metadata and publish matching branches and an annotated tag.
 - Link the full-size BMForge diagram from the homepage and introduce
   BMDynIP, MyCount and DevLog in the story. Keep a local copy so readers
   can open the diagram independently of the BMForge site.
