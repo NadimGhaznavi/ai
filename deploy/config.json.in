@@ -1,0 +1,9 @@
+{
+  "database": {
+    "database": "bmprodai", "user": "app@RESOURCE@",
+    "password_file": "/run/ai/db-password", "ssl_ca": "/run/ai/ca.pem"
+  },
+  "applications": {
+    "ai": {"key_file": "/run/ai/ai-key", "access_token_file": "/run/ai/ai-access"}
+  }
+}

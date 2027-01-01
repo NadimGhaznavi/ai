@@ -2,6 +2,41 @@
 
 ## [Unreleased]
 
+### Summary
+
+Applications can request a text answer through the private inference service
+and check their own usage after the service restarts.
+Readers can follow a release request from Next Rel to the shared Codex
+adapter and see when a failed refill still leaves them with a usable name.
+
+### Added
+
+- Adopt BMOps v0.10.0 and declare the production ai database for private inference.
+- Define a private, single-replica K3s deployment and an activation plan
+  with the first inference migration and application health check.
+
+- Package a private Astra HTTP service with per-application credentials,
+  durable MariaDB attempt records, usage lookup and a database health check.
+- Test isolation, interrupted requests, database failures and readback after restart.
+- Pin BMForge HTTP, MariaDB and container components alongside the native
+  tools. Include the database manager and managed publication scripts.
+- Trace the request and usage scenarios through the project model and
+  verify links in the viewer. Document the pilot and the live Astra
+  transaction retrieved after replacing the container.
+- Open the linked BMUml diagrams in Chrome with `scripts/build-model --open`.
+  The views cover the website, release workflow and local installation.
+- Link the project model from the homepage and build its assets for GitHub
+  Pages. Check the viewer, assets and source exclusions before upload.
+- Connect the use-case, analysis and design models to code, deployment and
+  tests. Record iteration goals and assessments in the project guide.
+- Test Chrome launch, model links and revision-specific source ranges in
+  the documentation build.
+
+### Changed
+
+- Document how Next Rel handles concurrent requests, failed writes and
+  refill failures, with links to the corresponding tests.
+
 ## [0.1.0] - 2026-12-31 @ 19:21
 
 ### Summary

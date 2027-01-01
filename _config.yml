@@ -34,6 +34,13 @@ exclude:
   - .agents
   - .venv-model
   - docs/up
+  - docs/container.md
+  - Containerfile
+  - container.json
+  - bmops.json
+  - deploy
+  - requirements.txt
+  - sql
   - docs/references
   - AGENTS.md
   - README.md
