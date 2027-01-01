@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01 @ 06:19
+
 ### Summary
 
 Applications keep prompts and provider access local. The private service
