@@ -38,6 +38,9 @@ exclude:
   - AGENTS.md
   - README.md
   - LICENSE
+  - ai
+  - bin
+  - nextrel
   - ale
   - cnn
   - cs50

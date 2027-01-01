@@ -7,10 +7,16 @@
 Visitors can read how I use AI at Bear & Moose and follow the experiments
 from Snake to Ax3l. The BMForge diagram shows how I direct three agents
 and decide when to deploy their work. Authors can preview interactive UML
-diagrams offline and build the same views for GitHub Pages.
+diagrams offline and build the same views for GitHub Pages. Developers who
+cut releases regularly can install Next Rel locally and keep their codename
+history across upgrades. Other local tools can use the same Codex adapter.
 
 ### Added
 
+- Added shared install, upgrade and uninstall commands for local AI tools.
+  Next Rel can import an existing history once and keep using the same
+  release queue without modifying the repository.
+- Add the AI release script to check the reviewed commit, update version metadata and publish matching branches and an annotated tag.
 - Link the full-size BMForge diagram from the homepage and introduce
   BMDynIP, MyCount and DevLog in the story. Keep a local copy so readers
   can open the diagram independently of the BMForge site.
@@ -20,6 +26,12 @@ diagrams offline and build the same views for GitHub Pages.
 
 ### Changed
 
+- Moved Codex calls, metrics and error handling into a shared Python
+  interface. The installer supplies it once for all mini-apps. Next Rel
+  still handles name selection, retries and release history.
+
+- Moved Next Rel from `utils` with its release name history and offline
+  tests. Keep the command, tests and history out of the Pages build.
 - Rename the sidebar link from “My Website” to “Bear & Moose” and keep its destination unchanged.
 - Adopt the Bear & Moose theme and main-branch Pages workflow. Replace the
   project grid with the story behind BMForge and a tour of the AI projects.
