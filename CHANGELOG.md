@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01 @ 06:19
+
+### Summary
+
+Applications keep prompts and provider access local. The private service
+records an attempt before dispatch and accepts one outcome from its owner.
+
+### Changed
+
+- Remove provider code, provider credentials and OpenAI network access
+  from the server payload and its planned K3s deployment.
+- Replace the central inference route with authenticated accounting operations.
+  Retain the existing journal and owner-scoped usage lookup.
+- Require a pending receipt before each local Codex generation or registered
+  Astra request. Include the accounting client in the native installation.
+  Next Rel still issues queued names offline and preserves an issued Z.
+- Verify caller isolation and restart persistence in Galera, blocked refills,
+  invalid receipts and missing completion acknowledgements with test providers.
+- Link the refusal and usage lookup in the interactive project model and
+  document the new enrollment, client setup and operator handoff.
+
 ## [0.2.0] - 2026-12-31 @ 21:18
 
 ### Summary

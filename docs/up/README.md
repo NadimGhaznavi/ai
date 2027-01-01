@@ -24,6 +24,11 @@ The [design sequence](design.md#issue-a-name) shows both exits. The
 [analysis](analysis.md#issue-a-name) explains why the recorded name
 remains valid, and [UC-02](UC-02.md#use-case) says when to use it.
 
+For a blocked refill, open [UC-03](UC-03.md), select **Return without
+dispatch** and follow **Also appears in** to **No receipt, no inference**.
+Follow **Accounting** to the lookup after a lost final reply.
+See the [assessment](iterations.md#iteration-3--require-accounting-before-inference).
+
 ## Open the BMUml viewer in Chrome
 
 On a new checkout, use Python 3.10 or newer to set up the documentation

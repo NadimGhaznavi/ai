@@ -11,10 +11,10 @@ How I use AI to build software with BMForge, teach a snake to play and make sens
 Follow the [BMUml setup guide](docs/up/README.md), then run
 `scripts/build-model --open` to explore the website and local tools in Chrome.
 
-## Private inference pilot
+## Per-application inference and private accounting
 
 [Request an answer](docs/up/UC-03.md) and [check usage](docs/up/UC-04.md).
-See the [container runbook](docs/container.md) and [iteration evidence](docs/up/iterations.md#inference-pilot).
+See the [container runbook](docs/container.md) and [iteration evidence](docs/up/iterations.md#iteration-3--require-accounting-before-inference).
 
 ## Local AI mini-apps
 

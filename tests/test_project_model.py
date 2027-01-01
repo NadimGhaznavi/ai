@@ -62,6 +62,9 @@ class ProjectModelTests(unittest.TestCase):
                             traces.setdefault(item["modelId"], set()).add(source.stem)
         for goal in ("UC-01", "UC-02", "UC-03", "UC-04"):
             self.assertTrue({"use-cases", goal, "analysis", "design"} <= traces[goal])
+        self.assertTrue({"UC-03", "design"} <= traces["outcome/blocked"])
+        self.assertTrue({"analysis", "design", "local-apps"} <= traces["service/inference"])
+        self.assertTrue({"codex-adapter", "analysis", "design"} <= traces["interface/codex"])
         for state in ("state/history", "state/queue"):
             self.assertTrue({"analysis", "local-apps"} <= traces[state])
         for result in ("outcome/issued", "outcome/empty"):

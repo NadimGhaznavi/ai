@@ -19,6 +19,11 @@ for specific initials. The adapter has no reason to read a release history.
 
 ## One request during a refill
 
+[UC-03](UC-03.md) governs each call. The CLI interaction below begins
+only after a committed pending receipt. The adapter reports the outcome
+before returning to Next Rel. Follow [the sequence](design.md#inference)
+for the refusal and lookup paths.
+
 ```json bmuml
 {
   "type": "sequence",
@@ -54,7 +59,7 @@ the failure prevents issuance or merely delays a refill after Z.
 
 Run the module from the repository root during development or from the
 [installation root](local-apps.md#add-another-command) after deployment.
-The adapter uses the signed-in Codex CLI on PATH. It starts each request
+Next Rel uses the signed-in Codex CLI on PATH. It starts each request
 in a temporary directory, uses a read-only sandbox and excludes inherited
 API keys and endpoint overrides. The frozen `Codex`
 settings default to `gpt-6.3-astra`, low reasoning effort, low verbosity,
@@ -63,10 +68,31 @@ Set defaults on the instance or override them for a single call.
 
 ### One transaction per call
 
+Give each application its own [accounting configuration](../container.md#client-setup).
+Use the installed client files in [SHARED_FILES](../../scripts/install.py)
+as the source inventory for independent adoption. Keep the code and tests
+in the consuming application. It needs no database driver or server package.
+The public entry point is `Codex.ask`. A successful result exposes
+`response`, `transaction_id` and `metrics`. A `CodexError` carries
+`metrics.transaction_id` once a pending receipt has been confirmed.
+
+For registered text inference, pass `access_token_file=Path(...)` to
+`Codex` alongside `accounting_file`. The [registered client](../../ai/interface/Astra.py)
+reads the application's own protected token each time and uses the
+Responses API with storage disabled. The registration owner manages
+renewal and persists its host identity across restarts. A transaction UUID
+identifies one attempt and never serves as a host ID. An invalid token
+does not select the CLI. Structured output, effort, verbosity and context
+settings belong to the CLI path. Next Rel uses that path.
+
+The CLI example requires a separately enrolled sample key.
+
 ```python
+from pathlib import Path
 from ai.interface.codex import Codex, CodexError
 
-client = Codex(timeout=90)
+config = Path.home() / ".config/ai/sample/accounting.json"
+client = Codex(accounting_file=config, timeout=90)
 try:
     result = client.ask("Give one example of alliteration.", effort="medium")
 except CodexError as exc:
@@ -87,14 +113,14 @@ Set `log_path` on the client or one call to append a metrics record even
 on failure. Use an absolute path in a writable, user-owned directory.
 The [sample launcher](local-apps.md#add-another-command) changes to the
 installation root, where a regular user cannot create a relative log.
-Logging is off by default. An unwritable path sets
+Optional local logging is off by default. Central accounting is mandatory. An unwritable path sets
 `metrics.log_failed` and never triggers a retry. The record includes the
 UTC start time, CLI thread ID when available, requested settings, exit codes,
 timeout status and error category. It omits prompts, answers, credentials,
 raw events and error messages. Sizes count characters and UTF-8 bytes of
 the prompt and trimmed final message before JSON decoding.
 
-- `duration_ms` measures elapsed time through cleanup, excluding logging.
+- `duration_ms` measures the local provider operation, excluding journal calls and logging.
   `auth_duration_ms` and `exec_duration_ms` time each subprocess separately.
   Effective `output_tokens_per_second` uses the full execution time.
 - `total_tokens` adds input and output once. Cached input, cache writes
@@ -114,7 +140,7 @@ limits in the caller. Token counts do not measure exact Pro spending.
 
 ## Acceptance
 
-- A second app must be able to obtain a text response with Next Rel and
+- A second enrolled app must be able to obtain a text response with Next Rel and
   the checkout absent. The [installer](../../scripts/install.py) must own
   one shared copy and remove a previously managed private copy on upgrade.
 - [Adapter tests](../../tests/test_codex.py) exercise text, structured
@@ -122,7 +148,7 @@ limits in the caller. Token counts do not measure exact Pro spending.
 - [Installation tests](../../tests/test_installation.py) exercise reuse
   and upgrades. [UC-02](UC-02.md#acceptance) covers release behavior.
 
-### Iteration result
+### Earlier adapter extraction
 
 On Linux with Python 3.13, the working tree based on `c40a2ea` passed
 26 offline tests. The sample app initially failed to import the adapter.

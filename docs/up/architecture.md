@@ -9,7 +9,7 @@ A plain text answer can complete a request for one app. Next Rel needs
 Sharing that policy would couple every app to the naming rules.
 
 The [adapter](codex-adapter.md) provides one request with a response or
-an error and metrics. It invokes the external CLI, which handles model
+an error and metrics. For Next Rel the external CLI handles model
 access. [Next Rel](../../nextrel/nextrel.py) decides when to make a request,
 what to accept and whether to ask for replacements.
 
@@ -52,12 +52,17 @@ an upgrade can replace.
 | [UC-02](UC-02.md) | [Issue one unused name](design.md#issue-a-name) | [Launcher](../../bin/nextrel) and [nextrel.py](../../nextrel/nextrel.py) | [Installed command and user state](local-apps.md#where-the-command-runs) and [issuance checks](UC-02.md#acceptance) |
 | [UC-02 refill](UC-02.md#use-case) | [Ask Codex once](codex-adapter.md#one-request-during-a-refill) | [Codex.ask](../../ai/interface/codex.py) | [Shared installation](local-apps.md#add-another-command) and [adapter checks](codex-adapter.md#acceptance) |
 
-## Private inference pilot
+## Private accounting
 
-[Request text](UC-03.md) and [inspect usage](UC-04.md) cross a private
-HTTP boundary. The [container](../container.md) selects the caller's
-credential, speaks the Responses protocol directly and persists measurements
-in its dedicated MariaDB catalog. BMOps owns infrastructure provisioning.
-The service owns application-level accounting. An operator supplies the
-pilot bindings manually. The [local installation](local-apps.md) continues
-to use the Codex CLI and has no database dependency.
+The [local client](codex-adapter.md) owns generation. The accounting
+container authenticates the application and stores its reported usage.
+It has no provider token or inference route. The application needs no SQL
+credentials. BMOps owns infrastructure provisioning. The operator binds
+keys manually until enrollment is available. An application that bypasses
+the adapter cannot be metered by this protocol. Use the adapter for every
+provider call. The journal is operational evidence, not a billing audit.
+
+| Goal | Decision | Implementation | Target and evidence |
+|---|---|---|---|
+| [UC-03](UC-03.md) | [Block before dispatch](design.md#inference) | [Adapter](../../ai/interface/codex.py) and [receipts](../../ai/interface/Accounting.py) | [Application installation](local-apps.md) and [checks](UC-03.md#acceptance) |
+| [UC-04](UC-04.md) | [Check by owner](analysis.md#inference) | [HTTP](../../ai/server/InferenceServer.py) and [UsageDb](../../ai/interface/UsageDb.py) | [Container](../../Containerfile), [planned K3s placement](../../deploy/README.md) and [isolation checks](UC-04.md#artifacts-and-acceptance) |

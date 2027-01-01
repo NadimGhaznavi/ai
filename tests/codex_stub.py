@@ -5,6 +5,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from tests.accounting import serve_accounting
+
 
 STUB = r'''#!/usr/bin/env python3
 import json, os, sys, time
@@ -42,6 +44,7 @@ class CodexStubTestCase(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.home = Path(tmp.name)
+        serve_accounting(self)
         self.answer = self.home / "answer"
         self.answer.write_text("reply")
         self.events = self.home / "events"

@@ -9,7 +9,8 @@ belong to each developer and survive upgrades and removal.
 The [installer](../../scripts/install.py) copies the shared adapter and
 [Next Rel](UC-02.md) into one local installation. At runtime the installed
 launcher uses its own Python environment. Only a refill needs the external
-Codex CLI and its connection to the model service.
+Codex CLI and a receipt from [accounting](../container.md#client-setup).
+An upgrade preserves the developer's accounting configuration and key.
 
 <details>
 <summary>Installed files and developer-owned state</summary>
@@ -20,7 +21,8 @@ Codex CLI and its connection to the model service.
   "title": "What stays on the developer’s machine?",
   "nodes": [
     {"id": "host", "name": "Linux workstation"},
-    {"id": "service", "name": "Model service"}
+    {"id": "service", "name": "Model service"},
+    {"id": "ledger", "name": "Accounting", "modelId": "service/inference"}
   ],
   "artifacts": [
     {"id": "tools", "name": "Next Rel", "modelId": "app/nextrel"},
@@ -35,6 +37,7 @@ Codex CLI and its connection to the model service.
     {"id": "client", "type": "deploy", "source": "host", "target": "cli"},
     {"id": "record", "type": "deploy", "source": "host", "target": "history"},
     {"id": "pending", "type": "deploy", "source": "host", "target": "queue"},
+    {"id": "account", "type": "communication", "source": "host", "target": "ledger", "label": "attempt and outcome"},
     {"id": "refill", "type": "communication", "source": "host", "target": "service", "label": "refill only"}
   ]
 }
@@ -123,5 +126,5 @@ the installed command with a disposable home.
 Run the current offline suites from the repository root.
 
 ```bash
-python3 -B -m unittest discover -v
+.venv/bin/python -B -m unittest discover -v
 ```

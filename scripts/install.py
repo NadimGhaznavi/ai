@@ -15,7 +15,8 @@ BMFORGE_COMPONENT = {"id": "bmforge.installation", "spec_version": "0.6.0"}
 
 PROJECT_NAME = "AI"
 # Explicit runtime payloads keep development files and experiments out of production.
-SHARED_FILES = ("ai/__init__.py", "ai/interface/__init__.py", "ai/interface/codex.py")
+SHARED_FILES = ("ai/__init__.py", "ai/interface/__init__.py", "ai/interface/codex.py",
+                "ai/interface/Accounting.py", "ai/interface/Astra.py", "ai/constants/DInference.py")
 APPS = {
     "nextrel": ("nextrel/__init__.py", "nextrel/nextrel.py", "nextrel/release-codenames.txt"),
 }

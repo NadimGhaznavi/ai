@@ -1,10 +1,13 @@
-"""Direct Responses API access using a separately issued ai registration."""
+"""Direct Responses API access using the calling application’s registration."""
 from http.client import HTTPSConnection, HTTPException
 import json
 from time import monotonic
 
 from ai.constants.DInference import DInference as D
-from ai.entity.Attempt import ProviderFailure
+
+
+class ProviderFailure(Exception):
+    """Only a stable category may cross the provider boundary."""
 
 
 def count(data, key):
@@ -15,7 +18,7 @@ def count(data, key):
 def measure(response, attempt):
     for key, attr, limit in (("model", "effective_model", 100), ("id", "provider_id", 200)):
         value = response.get(key)
-        if isinstance(value, str) and value.isascii() and len(value) <= limit:
+        if isinstance(value, str) and value.isascii() and 0 < len(value) <= limit:
             setattr(attempt, attr, value)
     usage = response.get("usage")
     if not isinstance(usage, dict):
@@ -40,7 +43,7 @@ def read_answer(stream, attempt, started):
         if not line:
             break
         remaining -= len(line)
-        if remaining < 0 or monotonic() - started > D.PROVIDER_TIMEOUT:
+        if remaining < 0 or monotonic() - started > attempt.timeout_seconds:
             raise ProviderFailure("stream_limit")
         if not line.startswith(b"data:"):
             continue
@@ -77,7 +80,7 @@ class Astra:
     def __init__(self, token_file):
         self.token_file = token_file
 
-    def ask(self, prompt, attempt, started):
+    def _request(self, prompt, attempt, started):
         try:
             token = self.token_file.read_text().strip()
         except (OSError, UnicodeError):
@@ -86,7 +89,7 @@ class Astra:
             raise ProviderFailure("registration_unavailable")
         body = {"model": attempt.model, "input": [{"role": "user", "content": prompt}],
                 "stream": True, "store": False}
-        conn = HTTPSConnection(D.HOST, timeout=D.PROVIDER_TIMEOUT)
+        conn = HTTPSConnection(D.HOST, timeout=attempt.timeout_seconds)
         try:
             conn.request("POST", "/v1/responses", json.dumps(body).encode(),
                          {"Authorization": "Bearer " + token, "Content-Type": "application/json",
