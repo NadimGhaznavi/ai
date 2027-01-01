@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-31 @ 19:21
+
 ### Summary
 
 Visitors can read how I use AI at Bear & Moose and follow the experiments
