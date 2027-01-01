@@ -60,7 +60,7 @@ class ProjectModelTests(unittest.TestCase):
                     for item in items:
                         if "modelId" in item:
                             traces.setdefault(item["modelId"], set()).add(source.stem)
-        for goal in ("UC-01", "UC-02"):
+        for goal in ("UC-01", "UC-02", "UC-03", "UC-04"):
             self.assertTrue({"use-cases", goal, "analysis", "design"} <= traces[goal])
         for state in ("state/history", "state/queue"):
             self.assertTrue({"analysis", "local-apps"} <= traces[state])

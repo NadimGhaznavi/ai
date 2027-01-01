@@ -51,3 +51,13 @@ an upgrade can replace.
 | [UC-01](UC-01.md) | [Resolve a scenario and its source](design.md#explore-a-project) | [Viewer page](../../pages/project-model.md) and [builder](../../scripts/build-model) | [Pages workflow](../../.github/workflows/jekyll-gh-pages.yml) and [viewer checks](UC-01.md#acceptance) |
 | [UC-02](UC-02.md) | [Issue one unused name](design.md#issue-a-name) | [Launcher](../../bin/nextrel) and [nextrel.py](../../nextrel/nextrel.py) | [Installed command and user state](local-apps.md#where-the-command-runs) and [issuance checks](UC-02.md#acceptance) |
 | [UC-02 refill](UC-02.md#use-case) | [Ask Codex once](codex-adapter.md#one-request-during-a-refill) | [Codex.ask](../../ai/interface/codex.py) | [Shared installation](local-apps.md#add-another-command) and [adapter checks](codex-adapter.md#acceptance) |
+
+## Private inference pilot
+
+[Request text](UC-03.md) and [inspect usage](UC-04.md) cross a private
+HTTP boundary. The [container](../container.md) selects the caller's
+credential, speaks the Responses protocol directly and persists measurements
+in its dedicated MariaDB catalog. BMOps owns infrastructure provisioning.
+The service owns application-level accounting. An operator supplies the
+pilot bindings manually. The [local installation](local-apps.md) continues
+to use the Codex CLI and has no database dependency.

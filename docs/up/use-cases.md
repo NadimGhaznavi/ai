@@ -42,3 +42,23 @@ Follow the [analysis realizations](analysis.md) to see which
 responsibilities collaborate for each goal. A reader exploring the
 release scenario on the website remains a visitor. Running the command
 is a separate interaction with the installed tools.
+
+## Private inference service
+
+The same repository now contains a separate service. An application
+can [request text](UC-03.md) or [check its usage](UC-04.md) independently.
+
+```json bmuml
+{
+  "type":"use-case", "title":"Use the inference service",
+  "actors":[{"id":"client","name":"Enrolled application","modelId":"actor/client"},
+            {"id":"provider","name":"Astra","modelId":"external/astra"}],
+  "useCases":[{"id":"ask","name":"Request a text answer","modelId":"UC-03"},
+              {"id":"usage","name":"Check my inference usage","modelId":"UC-04"}],
+  "relationships":[
+    {"id":"send","type":"association","source":"client","target":"ask"},
+    {"id":"answer","type":"association","source":"provider","target":"ask"},
+    {"id":"read","type":"association","source":"client","target":"usage"}
+  ]
+}
+```

@@ -15,7 +15,7 @@ esac
 if (( $# == 0 )); then
   set -- docs/up/use-cases.md docs/up/UC-01.md docs/up/UC-02.md \
     docs/up/analysis.md docs/up/design.md docs/up/architecture.md \
-    docs/up/codex-adapter.md docs/up/local-apps.md
+    docs/up/codex-adapter.md docs/up/local-apps.md docs/up/UC-03.md docs/up/UC-04.md
 fi
 
 python=.venv-model/bin/python

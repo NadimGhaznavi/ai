@@ -98,3 +98,42 @@ The two exits are observable in
 [`test_metrics_on_failure_before_and_after_issue`](../../nextrel/test_nextrel.py).
 The [UC-02 cases](UC-02.md#acceptance) also exercise the write order
 inside `issue` and the [adapter handoff](codex-adapter.md#one-request-during-a-refill).
+
+## Inference
+
+The pilot authenticates a local key and resolves the provider token
+from operator configuration. Credentials stay outside the journal.
+[UC-03](UC-03.md) and [UC-04](UC-04.md) share only the durable attempt
+and the caller's identity.
+
+```json bmuml
+{
+  "type":"sequence","title":"Account for a request and look it up after restart",
+  "lifelines":[
+    {"id":"app","name":"Customer","modelId":"actor/client"},
+    {"id":"service","name":"Inference","modelId":"service/inference"},
+    {"id":"db","name":"UsageDb","modelId":"interface/usage"},
+    {"id":"model","name":"Astra","modelId":"external/astra"}
+  ],
+  "messages":[
+    {"id":"ask","from":"app","to":"service","label":"Request text","modelId":"UC-03"},
+    {"id":"save","from":"service","to":"db","label":"Commit pending attempt"},
+    {"id":"send","from":"service","to":"model","label":"Submit once"},
+    {"id":"reply","from":"model","to":"service","label":"Finish with available usage","kind":"reply"},
+    {"id":"commit","from":"service","to":"db","label":"Commit outcome"},
+    {"id":"ok","from":"service","to":"app","kind":"reply","label":"Answer and ID"},
+    {"id":"error","from":"service","to":"app","kind":"reply","label":"Failure and ID"},
+    {"id":"inspect","from":"app","to":"service","label":"Check my usage","modelId":"UC-04"},
+    {"id":"read","from":"service","to":"db","label":"Read by owner and ID"},
+    {"id":"result","from":"service","to":"app","label":"Return own attempt","kind":"reply"}
+  ],
+  "fragments":[{"operator":"alt","operands":[
+    {"guard":"answer saved","messageIds":["ok"]},
+    {"guard":"failure saved","messageIds":["error"]}
+  ]}]
+}
+```
+
+If the pending write fails, stop before dispatch. If the final commit is
+uncertain, give the caller the attempt ID and leave reconciliation to the
+[usage query](UC-04.md). Never automatically repeat the inference.

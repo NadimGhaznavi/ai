@@ -6,6 +6,8 @@
 |---|---|---|---|---|
 | [UC-01 · Explore the site](UC-01.md) | [Find a scenario](analysis.md#explore-a-project) | [Resolve the source](design.md#explore-a-project) | [Viewer and Pages](architecture.md#artifacts) | [Visitor checks](UC-01.md#acceptance) |
 | [UC-02 · Choose a codename](UC-02.md) | [Claim an unused name](analysis.md#issue-a-name) | [Handle refill failure](design.md#issue-a-name) | [Local files](local-apps.md#where-the-command-runs) | [Release checks](UC-02.md#acceptance) |
+| [UC-03 · Request text](UC-03.md) | [Attribution](analysis.md#inference) | [Save an attempt](design.md#inference) | [Container](../container.md) | [Dispatch checks](UC-03.md#acceptance) |
+| [UC-04 · Check usage](UC-04.md) | [Ownership](analysis.md#inference) | [Read by owner](design.md#inference) | [Journal](../../ai/interface/UsageDb.py) | [Isolation](UC-04.md#artifacts-and-acceptance) |
 
 [Use-case model](use-cases.md) · [Analysis model](analysis.md) ·
 [Design model](design.md) · [Architecture](architecture.md) ·

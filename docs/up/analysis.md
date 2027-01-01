@@ -75,3 +75,38 @@ If there is no candidate to claim, issuance needs a new batch first.
 The [design](design.md#issue-a-name) explains how the same refill
 failure leads to two different results. The [deployment view](local-apps.md#where-the-command-runs)
 identifies the persistent records that enforce this rule across upgrades.
+
+## Inference
+
+An authenticated application owns each [attempt](UC-03.md). It can
+[read the outcome](UC-04.md) without contacting the provider. The service
+measures provider time from dispatch to result, including local handling.
+The provider supplies token counts. Tokens alone cannot establish a Pro
+allowance charge. The pilot stores measurements, not conversation content.
+See the [sequence](design.md#inference).
+
+```json bmuml
+{
+  "type": "collaboration",
+  "title": "Who owns the attempt?",
+  "participants": [
+    {"id":"caller","type":"actor","name":"Customer","modelId":"actor/client"},
+    {"id":"entry","type":"boundary","className":"Private API"},
+    {"id":"control","type":"control","className":"Inference","modelId":"service/inference"},
+    {"id":"attempt","type":"entity","className":"Attempt","modelId":"entity/attempt"}
+  ],
+  "links": [
+    {"id":"access","source":"caller","target":"entry"},
+    {"id":"request","source":"entry","target":"control"},
+    {"id":"owner","source":"control","target":"attempt"}
+  ],
+  "messages": [
+    {"id":"infer","number":"1","link":"access","from":"caller","to":"entry","label":"Ask","modelId":"UC-03"},
+    {"id":"dispatch","number":"1.1","link":"request","from":"entry","to":"control","label":"Identify caller"},
+    {"id":"record","number":"1.2","link":"owner","from":"control","to":"attempt","label":"Record owner and outcome"},
+    {"id":"inspect","number":"2","link":"access","from":"caller","to":"entry","label":"Review usage","modelId":"UC-04"},
+    {"id":"query","number":"2.1","link":"request","from":"entry","to":"control","label":"Scope to caller"},
+    {"id":"read","number":"2.2","link":"owner","from":"control","to":"attempt","label":"Read owned attempts"}
+  ]
+}
+```

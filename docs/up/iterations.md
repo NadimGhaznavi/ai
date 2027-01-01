@@ -63,3 +63,40 @@ The preview used a stand-in revision for uncommitted work. The GitHub
 Jekyll build and live source links remain unverified. At the next authorized
 publication, check the deployed homepage, open UC-02 and compare the
 linked source with the published commit.
+
+## Inference pilot
+
+**Iteration 1 · Account for one request.** The architect selected a
+container in this repository. Can [ai](UC-03.md) obtain an answer and
+[retrieve its own usage](UC-04.md) after restart, without giving another
+customer access? Test one completed response, one failure and an attempt
+to read another customer's ID. A failed initial journal write must cause
+zero provider calls. A failed final write must never replay the prompt.
+
+**Assessment · working tree based on `2452d2b`.** The local tests passed
+with a deterministic provider and a disposable single-node Galera database.
+The journal retained success and failure across listener replacement and
+a second caller could not see the records. The 13,509-token count in the
+fixture comes from the earlier CLI observation. It is not a measurement
+of the direct API. The local non-root Podman image read back a failed
+attempt from a replacement container after an empty provider token.
+See the [test cases](../../tests/test_inference.py) and [procedure](../container.md).
+
+The first slice uses a static application binding and an externally
+maintained token. On 1 January 2027 the local image also completed one authorized
+Astra 6.3 call under the ai registration. A replacement container read
+the same transaction ID and the following measurements from Galera.
+
+| Path | Input | Cached input | Output | Reasoning | Total | Measured time |
+|---|---:|---:|---:|---:|---:|---:|
+| Earlier Codex CLI | 13,465 | 8,576 | 44 | 21 | 13,509 | 4,337 ms adapter |
+| Registered application | 25 | 0 | 83 | 60 | 108 | 2,799 ms provider operation |
+
+The same 71-byte prompt produced 23 non-reasoning output tokens in each
+case. The registered call returned 69 bytes with the first text delta
+at 2,428 ms. The CLI used low reasoning effort and verbosity. The direct
+call used provider defaults. These timings cover different intervals.
+One pair of requests cannot establish expected savings or Pro allowance
+charges. Multi-node behavior, K3s provisioning and automated enrollment
+remain untested. The next decision is who maintains each registration
+across expiry and restart.
