@@ -49,6 +49,10 @@ new version. I decide when it goes live.
 [Explore BMForge](https://bmforge.osoyalce.com/){: .btn}
 [Why I built it](https://blog.osoyalce.com/journal/bm-forge-project/){: .btn}
 
+I also built a small tool called Next Rel to pick a fresh codename each
+time I cut a release. [Explore the project model]({{ '/pages/project-model/' | relative_url }})
+to see how it can give me a name even when Codex is offline.
+
 ## What happened to the snake?
 
 The coach became [Ax3l](https://ax3l.osoyalce.com/). I also put a language

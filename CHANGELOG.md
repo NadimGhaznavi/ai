@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+### Summary
+
+Readers can follow a release request from Next Rel to the shared Codex
+adapter and see when a failed refill still leaves them with a usable name.
+
+### Added
+
+- Open the linked BMUml diagrams in Chrome with `scripts/build-model --open`.
+  The views cover the website, release workflow and local installation.
+- Link the project model from the homepage and build its assets for GitHub
+  Pages. Check the viewer, assets and source exclusions before upload.
+- Connect the use-case, analysis and design models to code, deployment and
+  tests. Record iteration goals and assessments in the project guide.
+- Test Chrome launch, model links and revision-specific source ranges in
+  the documentation build.
+
+### Changed
+
+- Document how Next Rel handles concurrent requests, failed writes and
+  refill failures, with links to the corresponding tests.
+
 ## [0.1.0] - 2026-12-31 @ 19:21
 
 ### Summary

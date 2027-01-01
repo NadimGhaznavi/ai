@@ -6,6 +6,11 @@ How I use AI to build software with BMForge, teach a snake to play and make sens
 
 [Original Snake notes](snake/README.md)
 
+## Project model
+
+Follow the [BMUml setup guide](docs/up/README.md), then run
+`scripts/build-model --open` to explore the website and local tools in Chrome.
+
 ## Local AI mini-apps
 
 [Next Rel](nextrel/README.md) issues release codenames from a local queue

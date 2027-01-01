@@ -2,14 +2,20 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-site=false
-if [[ ${1:-} == --site ]]; then
-  site=true
-  shift
-fi
+mode=local
+case ${1:-} in
+  --site|--open) mode=${1#--}; shift ;;
+  -h|--help)
+    echo "Usage: scripts/build-model [--open | --site] [docs/up/FILE.md ...]"
+    echo "Build the reviewed diagrams by default. --open launches Chrome. --site emits Pages assets."
+    exit 0 ;;
+  -*) echo "Unknown option: $1" >&2; exit 2 ;;
+esac
+# Only these reviewed views belong in the default model. Never scan the checkout.
 if (( $# == 0 )); then
-  echo "Usage: scripts/build-model [--site] docs/up/FILE.md [...]" >&2
-  exit 2
+  set -- docs/up/use-cases.md docs/up/UC-01.md docs/up/UC-02.md \
+    docs/up/analysis.md docs/up/design.md docs/up/architecture.md \
+    docs/up/codex-adapter.md docs/up/local-apps.md
 fi
 
 python=.venv-model/bin/python
@@ -18,7 +24,7 @@ if [[ ! -x $python ]]; then
   exit 1
 fi
 
-if [[ $site == true ]]; then
+if [[ $mode == site ]]; then
   exec "$python" -m bmuml.pages --site --project "AI Projects" \
     --repository "${GITHUB_REPOSITORY:?}" --revision "${GITHUB_SHA:?}" \
     --output pages/model -- "$@"
@@ -26,5 +32,8 @@ fi
 
 output=$(mktemp -d "${TMPDIR:-/tmp}/ai-model.XXXXXXXX")
 "$python" -m bmuml.pages --project "AI Projects" --revision "Working tree" \
-  --output "$output" -- "$@"
+  --logo pages/images/ai.png --output "$output" -- "$@"
 echo "Open $output/index.html"
+if [[ $mode == open ]]; then
+  exec google-chrome "$output/index.html"
+fi
