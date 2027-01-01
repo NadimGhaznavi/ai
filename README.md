@@ -5,3 +5,9 @@ How I use AI to build software with BMForge, teach a snake to play and make sens
 [Read about the projects](https://ai.osoyalce.com/)
 
 [Original Snake notes](snake/README.md)
+
+## Local AI mini-apps
+
+[Next Rel](nextrel/README.md) issues release codenames from a local queue
+and uses the [shared Codex adapter](docs/up/codex-adapter.md) for refills. See the
+[shared installation guide](docs/up/local-apps.md) for setup, upgrades and removal.
