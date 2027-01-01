@@ -37,6 +37,8 @@ exclude:
   - docs/container.md
   - Containerfile
   - container.json
+  - bmops.json
+  - deploy
   - requirements.txt
   - sql
   - docs/references

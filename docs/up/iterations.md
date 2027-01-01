@@ -100,3 +100,18 @@ One pair of requests cannot establish expected savings or Pro allowance
 charges. Multi-node behavior, K3s provisioning and automated enrollment
 remain untested. The next decision is who maintains each registration
 across expiry and restart.
+
+## Private K3s placement
+
+**Iteration 2 · Preserve the account across a rollout.** The architect
+selected ai/prod for [inference](UC-03.md) and [usage](UC-04.md). The
+deployment changes how the service receives its identity and where the
+journal persists. The existing request, accounting and isolation rules
+still apply. Keep the native CLI and public site separate.
+
+The [operator plan](../../deploy/README.md) links the logical enrollment,
+private workload and migration. Verify the released digest on both registry
+copies and in a ready pod. Test journal access through the application
+and check a missing credential is denied. Verify that the workload has
+no public route. Record the actual deployment in BMOps separately from
+the release. A local fixture cannot establish production readiness.

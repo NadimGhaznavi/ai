@@ -153,3 +153,7 @@ Keep a record of the deployed digest and verify workload health after rollout.
 Use BMOps for infrastructure.
 For HTTPS verify the client route and certificate separately from issuance.
 For a database verify delivery and migration state. Retain data and access on removal.
+
+## Private production deployment
+
+Follow the [operator runbook](../deploy/README.md) for the private ai/prod target.
