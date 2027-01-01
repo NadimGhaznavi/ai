@@ -1,7 +1,7 @@
 {
   "workload": "inference",
-  "tag": "v0.2.0",
-  "runtime": "ai-v1",
+  "tag": "v0.3.0",
+  "runtime": "ai-v2",
   "port": 8080,
   "mount": "/run/ai",
   "database": "ai",

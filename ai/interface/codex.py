@@ -1,4 +1,4 @@
-"""Small, domain-independent interface to the signed-in Codex CLI."""
+"""Account for one application-local Codex or registered Astra request."""
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import json
@@ -9,6 +9,10 @@ import subprocess
 from tempfile import TemporaryDirectory
 from time import monotonic
 
+from ai.constants.DInference import DInference as D
+from ai.interface.Accounting import Accounting, AccountingError
+from ai.interface.Astra import Astra, ProviderFailure
+
 
 TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens",
                 "output_tokens", "reasoning_output_tokens")
@@ -18,12 +22,16 @@ TOKEN_FIELDS = ("input_tokens", "cached_input_tokens", "cache_write_input_tokens
 class CodexMetrics:
     timestamp_utc: str
     model: str
-    effort: str
-    verbosity: str
+    effort: str | None
+    verbosity: str | None
     context_window: int | None
     timeout_seconds: float
     structured: bool
     prompt_chars: int
+    transaction_id: str | None = None
+    provider_id: str | None = None
+    effective_model: str | None = None
+    first_text_ms: int | None = None
     prompt_bytes: int | None = None
     response_chars: int | None = None
     response_bytes: int | None = None
@@ -80,7 +88,7 @@ class CodexMetrics:
                         setattr(self, key, count)
         return failed
 
-    def finish(self, start, log_path):
+    def finish(self, start):
         self.duration_ms = (monotonic() - start) * 1000
         inputs, outputs = self.input_tokens, self.output_tokens
         cached, reasoning = self.cached_input_tokens, self.reasoning_output_tokens
@@ -101,6 +109,8 @@ class CodexMetrics:
             elif outputs and reasoning is not None:
                 self.reasoning_percent = 100 * reasoning / outputs
         self.usage_complete = all(getattr(self, key) is not None for key in TOKEN_FIELDS)
+
+    def log(self, log_path):
         if log_path is not None:
             try:
                 with Path(log_path).open("a", encoding="utf-8") as log:
@@ -115,6 +125,10 @@ class CodexResult:
     response: object
     metrics: CodexMetrics
 
+    @property
+    def transaction_id(self):
+        return self.metrics.transaction_id
+
 
 class CodexError(RuntimeError):
     def __init__(self, message, metrics, error_type):
@@ -125,35 +139,64 @@ class CodexError(RuntimeError):
 
 @dataclass(frozen=True)
 class Codex:
-    model: str = "gpt-6.3-astra"
+    accounting_file: Path
+    access_token_file: Path | None = None
+    model: str = D.MODEL
     effort: str = "low"
     verbosity: str = "low"
     context_window: int | None = None
-    timeout: float = 120
+    timeout: float = D.PROVIDER_TIMEOUT
     executable: str = "codex"
     log_path: str | Path | None = None
 
     def ask(self, prompt: str, *, schema: dict | None = None, **overrides) -> CodexResult:
         """Return the reply and one attempt's metrics. Failures carry the same metrics."""
-        start = monotonic()
         cfg = replace(self, **overrides)
+        registered = cfg.access_token_file is not None
         metrics = CodexMetrics(
             timestamp_utc=datetime.now(timezone.utc).isoformat(),
-            model=cfg.model, effort=cfg.effort, verbosity=cfg.verbosity,
-            context_window=cfg.context_window, timeout_seconds=cfg.timeout,
+            model=cfg.model, effort=None if registered else cfg.effort,
+            verbosity=None if registered else cfg.verbosity,
+            context_window=None if registered else cfg.context_window, timeout_seconds=cfg.timeout,
             structured=schema is not None, prompt_chars=len(prompt),
         )
         try:
-            metrics.prompt_bytes = len(prompt.encode("utf-8"))
-            response = cfg._request(prompt, schema, metrics)
-            metrics.success = True
-            return CodexResult(response, metrics)
-        except OSError:
-            raise CodexError("Cannot access Codex CLI or its files", metrics, "io") from None
-        except (ValueError, TypeError, RecursionError):
-            raise CodexError("Invalid Codex input or output", metrics, "invalid_data") from None
+            if not prompt.strip() or (registered and schema is not None):
+                raise CodexError("Expected a prompt and supported response format", metrics, "invalid_data")
+            try:
+                metrics.prompt_bytes = len(prompt.encode("utf-8"))
+            except UnicodeError:
+                raise CodexError("Invalid prompt encoding", metrics, "invalid_data") from None
+            journal = Accounting(cfg.accounting_file)
+            journal.begin(metrics)
+            start = monotonic()
+            try:
+                if not registered:
+                    response = cfg._request(prompt, schema, metrics)
+                else:
+                    response = Astra(cfg.access_token_file)._request(prompt, metrics, start)
+                    metrics.response_chars = len(response)
+                    metrics.response_bytes = len(response.encode())
+                metrics.success = True
+                return CodexResult(response, metrics)
+            except ProviderFailure as exc:
+                raise CodexError(str(exc), metrics, str(exc)) from None
+            except OSError:
+                raise CodexError("Cannot access Codex CLI or its files", metrics, "io") from None
+            except (ValueError, TypeError, RecursionError):
+                raise CodexError("Invalid Codex input or output", metrics, "invalid_data") from None
+            finally:
+                metrics.finish(start)
+                if metrics.success or metrics.error_type:
+                    journal.finish(metrics)
+        except AccountingError as exc:
+            if metrics.transaction_id:
+                metrics.success = False
+                raise CodexError(f"Unconfirmed accounting for {metrics.transaction_id}. "
+                                 "Check usage before retrying.", metrics, "accounting_unconfirmed") from None
+            raise CodexError(str(exc), metrics, "accounting_unavailable") from None
         finally:
-            metrics.finish(start, cfg.log_path)
+            metrics.log(cfg.log_path)
 
     def _request(self, prompt, schema, metrics):
         # Do not inherit API keys, endpoint overrides or a parent Codex session.

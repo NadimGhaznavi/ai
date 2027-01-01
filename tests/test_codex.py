@@ -10,9 +10,30 @@ from tests.codex_stub import CodexStubTestCase
 
 
 class CodexTests(CodexStubTestCase):
+    def test_missing_or_invalid_receipt_blocks_execution(self):
+        with patch("ai.interface.Accounting.Accounting._post") as post:
+            for response in (None, {}, {"transaction_id": "invalid", "status": "pending"},
+                             {"transaction_id": "019b2b65-90b9-4146-aa08-800000000001",
+                              "status": "succeeded"}):
+                post.return_value = response
+                with self.assertRaises(CodexError) as failed:
+                    self.ask()
+                self.assertEqual(failed.exception.metrics.error_type, "accounting_unavailable")
+        self.assertFalse(self.call.exists())
+
+    def test_wrong_completion_suppresses_reply_and_never_replays(self):
+        with patch("ai.interface.Accounting.Accounting._post", side_effect=[
+                {"transaction_id": "019b2b65-90b9-4146-aa08-800000000001", "status": "pending"},
+                {"transaction_id": "019b2b65-90b9-4146-aa08-800000000002", "status": "succeeded"}]):
+            with self.assertRaises(CodexError) as failed:
+                self.ask()
+        self.assertIn("019b2b65-90b9-4146-aa08-800000000001", str(failed.exception))
+        self.assertEqual(failed.exception.metrics.error_type, "accounting_unconfirmed")
+        self.assertEqual((self.home / "calls").read_text(), "exec\n")
+
     def test_overrides_and_timeout(self):
         self.answer.write_text("reply")
-        client = Codex()
+        client = Codex(self.accounting)
         with patch.dict(os.environ, self.env):
             result = client.ask("hello", model="other", effort="high",
                                 verbosity="medium", context_window=32000)
@@ -39,7 +60,7 @@ class CodexTests(CodexStubTestCase):
 
     def ask(self, **overrides):
         with patch.dict(os.environ, self.env):
-            return Codex().ask("private prompt 🌊", **overrides)
+            return Codex(self.accounting).ask("private prompt 🌊", **overrides)
 
     def test_structured_metrics_and_repeat_events(self):
         answer = '{"text":"Montréal"}'
@@ -63,6 +84,9 @@ class CodexTests(CodexStubTestCase):
         self.assertGreater(m.exec_duration_ms, 0)
         self.assertGreaterEqual(m.duration_ms, m.auth_duration_ms + m.exec_duration_ms)
         self.assertAlmostEqual(m.output_tokens_per_second, 20000 / m.exec_duration_ms)
+        row = self.journal.finish.call_args.args[0]
+        self.assertEqual((row["transaction_id"], row["total_tokens"]), (result.transaction_id, 120))
+        self.assertNotIn("private", repr(row))
         record = self.log.read_text()
         self.assertEqual(json.loads(record), vars(m))
         for private in ("private", "dummy", "Montr", "agent_message", "turn.completed"):

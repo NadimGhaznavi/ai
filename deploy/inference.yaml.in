@@ -58,6 +58,3 @@ spec:
           - secret:
               name: ai-caller
               items: [{key: key, path: ai-key}]
-          - secret:
-              name: ai-provider
-              items: [{key: access, path: ai-access}]

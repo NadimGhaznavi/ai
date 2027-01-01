@@ -1,99 +1,84 @@
-# Private inference pilot
+# Private inference accounting
 
-[Request text](up/UC-03.md) · [Read usage](up/UC-04.md) · [Iteration evidence](up/iterations.md#inference-pilot)
+[Request an answer](up/UC-03.md) · [Check usage](up/UC-04.md) ·
+[Client integration](up/codex-adapter.md)
 
-The native installer still delivers Next Rel. The image runs only the
-inference service as UID/GID 65532. This pilot is for a trusted workstation.
-Bind published ports to loopback. Require protected transport and approved
-network policy before exposing the service beyond the host.
+## Upgrade from 0.2.0
 
-## Prepare one application
+The architect retired `POST /v1/inference`. Move provider access to
+each application and upgrade its client before enabling inference.
+No table change is required. Stop dispatch during the switch. Preserve
+existing attempts and investigate pending work without replay. A prior
+image needs its own matching configuration and deployment review.
 
-1. Use a dedicated MariaDB catalog with `utf8mb4` and `utf8mb4_unicode_ci`.
-   A DBA applies [migration 001](../sql/001_inference.sql). Grant the
-   workload SELECT, INSERT and UPDATE on `inference_attempt`. Production
-   connections use `db.lab.osoyalce.com:3306` with verified TLS 1.3.
-2. Prepare a private runtime directory **outside the checkout**. The
-   example below is `config.json`. Use actual delivered database values.
-   Mount the directory read-only at `/run/ai`. Allow only the service user
-   to read its secrets. Keep files out of image layers, logs and Git.
-3. Provide an independent random key per application (32 to 128 URL-safe
-   characters, for example 32 random bytes encoded as unpadded base64url).
-   The caller receives only its own key. Supply the access token alone
-   from that application's verified registration in its token file.
-   Leave refresh credentials with the registration owner. A token file
-   is read per call. Replace an expired token through that owner. Pilot
-   key or config changes require a restart. Use distinct stable names,
-   never reassign an old name, and isolate environments by catalog.
-4. The operator manages these bindings manually in this iteration.
-   BMOps provisioning, automated renewal, rate controls and K3s activation
-   remain open. Never use the local Codex login as a fallback.
+## Operate the journal
+
+The accounting image runs as UID/GID 65532. Keep it private. Use loopback
+for a single workstation or a protected local tunnel. Require verified
+HTTPS and an approved route before direct network access. The image
+serves HTTP inside that boundary.
+
+1. A DBA applies [001](../sql/001_inference.sql) once per dedicated catalog.
+   Grant SELECT, INSERT and UPDATE on `inference_attempt`. The server
+   uses `db.lab.osoyalce.com:3306` with verified TLS 1.3. For a local test
+   alone replace `ssl_ca` with an absolute `unix_socket`.
+2. Assign each app a unique stable name and a distinct random caller key
+   (32–128 URL-safe characters). Never reassign a name. Use separate
+   catalogs per environment. Deliver only that app's key to its client.
+3. Mount [the settings](../deploy/config.json.in) and protected files
+   read-only under `/run/ai`, outside Git and the image. Replace
+   `@RESOURCE@` with the approved enrollment ID. Add one entry per
+   caller under `applications`, for example
+   `"nextrel": {"key_file": "/run/ai/nextrel-key"}`. Restart after
+   a binding change. The K3s example configures ai alone.
+4. Run `GET /health` to check the listener and database read path.
+   Exercise a synthetic begin and finish to verify write access.
+   A failed health check requires checking delivery, grants, schema
+   and TLS. Keep provider access tokens and CLI logins off this server.
+
+## Client setup
+
+For Next Rel, put the following JSON in `~/.config/ai/nextrel/accounting.json`.
+Replace the example path and endpoint with the operator's values. Use
+an absolute key path, restrict the key to its owner and protect the
+configuration from modification. Each other app passes its own file to
+[Codex](../ai/interface/codex.py). The client reads both files at request
+time. Missing files or an unavailable endpoint prevent generation.
 
 ```json
-{
-  "database": {
-    "user": "pilot", "database": "ai_test",
-    "password_file": "/run/ai/db-password", "ssl_ca": "/run/ai/ca.pem"
-  },
-  "applications": {
-    "ai": {"key_file": "/run/ai/ai-key", "access_token_file": "/run/ai/ai-access"}
-  }
-}
+{"endpoint":"http://127.0.0.1:18080","key_file":"/absolute/private/nextrel-key"}
 ```
 
-For an isolated local fixture only, replace `ssl_ca` with an absolute
-`unix_socket` path and mount its socket there. Do not provide both.
-The server never creates a catalog, table or login.
+Use a verified HTTPS origin or `http://127.0.0.1` with the local port.
+The client uses a ten-second accounting socket timeout and never follows
+redirects. It sends its key as a Bearer credential. An approved tunnel
+must be running for the example above.
 
-## Build and exercise
+## Accounting API
 
-From the repository root, set `AI_RUNTIME` to the absolute runtime directory.
+Send JSON with Content-Type application/json. The limit is 64 KiB.
+All operations below require the caller key. The server resolves the owner.
+It rejects extra fields, including an application name, prompt or answer.
 
-```sh
-podman build -t localhost/ai:inference-slice -f Containerfile .
-podman run --rm --read-only --cap-drop=all --security-opt=no-new-privileges \
-  --userns=keep-id:uid=65532,gid=65532 -p 127.0.0.1:8080:8080 \
-  -v "$AI_RUNTIME:/run/ai:ro" localhost/ai:inference-slice
-```
+| Operation | Request | Confirmation |
+|---|---|---|
+| `POST /v1/attempts` | `{"model":"gpt-6.3-astra","prompt_bytes":71}` | 201 after commit with `transaction_id` (UUIDv4) and `status` equal to `pending` |
+| `POST /v1/attempts/finish` | Same ID, `duration_ms`, `status` of `succeeded` or `failed` and stable `error` code on failure | 200 with matching ID and terminal status. Missing, foreign or closed attempt returns 404 |
+| `GET /v1/usage?transaction_id=…` | One ID | 200 with one row in `transactions`. Missing or foreign ID returns 404 |
+| `GET /v1/usage` | No query | 200 with up to 100 of the caller's latest attempts, newest first |
 
-`GET /health` checks the HTTP listener and journal read path. It does
-not contact OpenAI or verify the provider token. A 503 means to check
-the database grant, migration, CA, delivery and listener configuration.
+Finish may include `effective_model`, `provider_id`, `response_bytes`,
+`first_text_ms` and the [token counts](../sql/001_inference.sql). Send
+unknown measurements as null. The service computes the total when both
+input and output are known. Cached input and reasoning are subsets.
+Timestamps come from the service in UTC. These are client-reported
+measurements. They cannot establish provider charges.
 
-For a live test, the following client sends one prompt using plan allowance.
-Set `AI_CALLER_KEY` to the path of the caller's own key. Run this separately
-from the server. Keep credentials out of shell arguments.
-
-```python
-from http.client import HTTPConnection
-from pathlib import Path
-import json, os
-
-key = Path(os.environ["AI_CALLER_KEY"]).read_text().strip()
-headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
-def request(method, path, body=None):
-    conn = HTTPConnection("127.0.0.1", 8080, timeout=150)
-    try:
-        conn.request(method, path, body, headers)
-        response = conn.getresponse()
-        return response.status, json.load(response)
-    finally:
-        conn.close()
-
-status, result = request("POST", "/v1/inference",
-                         json.dumps({"prompt": "Write a haiku to welcome 2027."}))
-print(status, result)
-if "transaction_id" in result:
-    print(request("GET", "/v1/usage?transaction_id=" + result["transaction_id"]))
-```
-
-Only `prompt` is accepted. The JSON body limit is 64 KiB.
-`GET /v1/usage` lists the caller's latest 100 attempts. Times are UTC.
-`duration_ms` covers the provider operation, excluding journal writes.
-`first_text_ms` measures arrival of the first nonempty text delta. Missing
-measurements remain null. A failure can consume tokens. A pending row
-leaves the outcome unknown. Do not blindly retry a lost reply or 503.
-Each new POST may spend allowance. The journal omits text and credentials.
+Invalid input returns 400, bad credentials 401 and storage failures 503.
+Dispatch exactly once after verifying the pending receipt. A missing
+receipt blocks dispatch even if the insert succeeded. If completion is
+uncertain, withhold the answer and check the ID through usage. A pending
+record may represent interrupted work. Never retry a prompt automatically.
 
 ## Offline checks
 

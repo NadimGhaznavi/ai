@@ -7,7 +7,7 @@ COPY ai/__init__.py ai/
 COPY ai/constants/DAI.py ai/constants/DInference.py ai/constants/
 COPY ai/activity/ ai/activity/
 COPY ai/entity/ ai/entity/
-COPY ai/interface/__init__.py ai/interface/DbMgr.py ai/interface/Astra.py ai/interface/UsageDb.py ai/interface/Pilot.py ai/interface/
+COPY ai/interface/__init__.py ai/interface/DbMgr.py ai/interface/UsageDb.py ai/interface/Pilot.py ai/interface/
 COPY ai/server/ ai/server/
 USER 65532:65532
 RUN python -m ai.server.InferenceServer --help

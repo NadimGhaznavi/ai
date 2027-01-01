@@ -1,10 +1,9 @@
-"""Private pilot configuration. Server-side application names select provider tokens."""
+"""Private pilot configuration. Each caller key identifies one journal owner."""
 import json
 from pathlib import Path
 import re
 
 from ai.activity.Inference import Inference
-from ai.interface.Astra import Astra
 from ai.interface.UsageDb import UsageDb
 
 
@@ -26,13 +25,12 @@ def load(path):
     keys = set()
     for name, files in config["applications"].items():
         key = Path(files["key_file"]).read_text().strip()
-        token = Path(files["access_token_file"])
         if (not re.fullmatch(r"[a-z][a-z0-9-]{0,39}", name)
                 or not re.fullmatch(r"[A-Za-z0-9_-]{32,128}", key)
-                or key in keys or not token.is_file()):
+                or key in keys or set(files) != {"key_file"}):
             raise ValueError("invalid_application")
         keys.add(key)
-        clients[name] = (key, Astra(token))
+        clients[name] = key
     if not clients:
         raise ValueError("no_applications")
     return Inference(UsageDb(settings), clients)

@@ -13,7 +13,6 @@
 !ai/interface/
 !ai/interface/__init__.py
 !ai/interface/DbMgr.py
-!ai/interface/Astra.py
 !ai/interface/Pilot.py
 !ai/interface/UsageDb.py
 !ai/server/

@@ -43,14 +43,14 @@ responsibilities collaborate for each goal. A reader exploring the
 release scenario on the website remains a visitor. Running the command
 is a separate interaction with the installed tools.
 
-## Private inference service
+## Application inference and accounting
 
-The same repository now contains a separate service. An application
+The client and private accounting service collaborate. An application
 can [request text](UC-03.md) or [check its usage](UC-04.md) independently.
 
 ```json bmuml
 {
-  "type":"use-case", "title":"Use the inference service",
+  "type":"use-case", "title":"Account for local inference",
   "actors":[{"id":"client","name":"Enrolled application","modelId":"actor/client"},
             {"id":"provider","name":"Astra","modelId":"external/astra"}],
   "useCases":[{"id":"ask","name":"Request a text answer","modelId":"UC-03"},
