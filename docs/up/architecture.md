@@ -65,4 +65,4 @@ provider call. The journal is operational evidence, not a billing audit.
 | Goal | Decision | Implementation | Target and evidence |
 |---|---|---|---|
 | [UC-03](UC-03.md) | [Block before dispatch](design.md#inference) | [Adapter](../../ai/interface/codex.py) and [receipts](../../ai/interface/Accounting.py) | [Application installation](local-apps.md) and [checks](UC-03.md#acceptance) |
-| [UC-04](UC-04.md) | [Check by owner](analysis.md#inference) | [HTTP](../../ai/server/InferenceServer.py) and [UsageDb](../../ai/interface/UsageDb.py) | [Container](../../Containerfile), [planned K3s placement](../../deploy/README.md) and [isolation checks](UC-04.md#artifacts-and-acceptance) |
+| [UC-04](UC-04.md) | [Check by owner](analysis.md#inference) | [HTTP](../../ai/server/InferenceServer.py) and [UsageDb](../../ai/interface/UsageDb.py) | [Container](../../Containerfile), [K3s rollout](iterations.md#iteration-4--verify-a-live-next-rel-refill) and [isolation checks](UC-04.md#artifacts-and-acceptance) |

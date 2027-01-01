@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Summary
+
+The private accounting service now records live Next Rel refills.
+The workstation runs the same Next Rel release verified during rollout.
+
+### Changed
+
+- Record the BMOps rollout, caller isolation and live refill results.
+  Distinguish a completed provider call from a batch that passes validation.
+- Verify the 0.3.0 workstation upgrade, including blocked dispatch without
+  accounting and preservation of the developer's names and credentials.
+- Update the BMOps workstation client and project skill to 0.11.1.
+  Verify the pinned skills and site diagram against BMForge 0.40.2 and
+  the model builds with BMUml 1.6.0.
+
 ## [0.3.0] - 2027-01-01 @ 06:19
 
 ### Summary

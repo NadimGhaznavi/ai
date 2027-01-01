@@ -161,3 +161,53 @@ before enabling refills. No live inference, multi-node failover, managed
 publication, production upgrade or K3s rollout was exercised. Check key
 delivery and both journal writes first at activation. Record the exact
 clean candidate and rerun evidence in the release checkpoint.
+
+## Iteration 4 · Verify a live Next Rel refill
+
+The architect authorized BMOps to replace the private pilot and enroll
+[Next Rel](UC-02.md). Require an acknowledged [attempt](UC-03.md) before
+dispatch. Match each result to [usage](UC-04.md) by transaction ID.
+A different caller must be unable to read or finish it. Exercise an empty
+queue without consuming the developer's real names.
+
+**Assessment on 2027-01-01.** BMOps verified both registry copies of
+Fomalhaut v0.3.0 (`692ffe0`) and accepted the [private K3s deployment](../../deploy/README.md).
+The ready pod used the existing journal over TLS 1.3. It had no provider
+mount or provider egress. The retired route returned 404. Anonymous usage
+returned 401. A synthetic attempt confirmed both writes, owner isolation
+and refusal of a second completion. A disconnected test client made
+zero provider calls. BMOps retains the placement and evidence references.
+
+The released [command](../../nextrel/nextrel.py) ran from the checkout
+through a loopback tunnel with its own caller key. Both live Codex calls
+matched their journal entries. The first batch failed validation at I.
+The provider had successfully returned a response, so its usage still
+counted. A fresh batch issued A and queued B through Z in a disposable
+home. The original queue and history were unchanged.
+
+The workstation installation still reported 0.0.0 at verification.
+The remaining [native upgrade](local-apps.md#upgrade-or-remove) needed
+to bring the launcher to the tested release without changing developer
+state.
+
+### Workstation verification · 2027-01-01
+
+After the upgrade, the installed version and deployment marker both read
+0.3.0. All 11 managed files matched Fomalhaut (`692ffe0`) in content and
+permissions. The developer's queue, history, accounting configuration and
+caller key were unchanged.
+
+In a disposable home, the [installed launcher](local-apps.md#where-the-command-runs)
+returned no name and made zero provider calls without accounting. With
+the [test provider and loopback listener](../../tests/test_installation.py),
+it issued A and queued B through Z. The transaction ID matched both
+journal writes. All 43 tests passed with a disposable MariaDB database,
+including the [ownership checks](UC-04.md#artifacts-and-acceptance).
+For future live refills, check batch validation separately from provider
+success.
+
+The BMOps 0.11.1 client and [project skill](../../.agents/skills/bmops/adoption.json)
+matched the release and the local manifest passed validation. All 13
+BMForge skills and the [site diagram](UC-01.md#site-content-and-implementation)
+matched v0.40.2. The [local and Pages builds](../../tests/test_project_model.py)
+passed with BMUml 1.6.0. These checks required no new rollout or live call.
