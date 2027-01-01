@@ -1,4 +1,4 @@
-"""Private HTTP interface to a single inference and its accounting record."""
+"""Private accounting API. The caller retains all prompt and response text."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from ipaddress import IPv4Address
@@ -64,9 +64,10 @@ class Handler(BaseHTTPRequestHandler):
                 return 503, {"status": "error", "components": {"http": "ok", "db-server": "error"}}
             return 200, {"status": "ok", "components": {"http": "ok", "db-server": "ok"}}
         url = urlsplit(self.path)
-        if url.scheme or url.netloc or url.fragment or url.path not in (D.INFER, D.USAGE):
+        if url.scheme or url.netloc or url.fragment or url.path not in (D.BEGIN, D.FINISH, D.USAGE):
             return 404, {"error": "unknown_route"}
-        if (url.path == D.INFER) != (self.command == "POST"):
+        methods = ("GET", "HEAD") if url.path == D.USAGE else ("POST",)
+        if self.command not in methods:
             return 405, {"error": "method_not_allowed"}
         headers = self.headers.get_all("Authorization", [])
         app = service.authenticate(headers[0]) if len(headers) == 1 else None
@@ -75,7 +76,7 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == D.USAGE:
             fields = parse_qs(url.query, strict_parsing=True, keep_blank_values=True, max_num_fields=1)
             key = fields.get("transaction_id", [None])[0]
-            if fields and (not key or len(key) != 36 or not key.isascii()):
+            if fields and key is None:
                 return 400, {"error": "invalid_query"}
             rows = service.usage(app, key)
             if key and not rows:
@@ -95,13 +96,14 @@ class Handler(BaseHTTPRequestHandler):
         if len(raw) != size:
             return 400, {"error": "short_body"}
         data = json.loads(raw.decode())
-        if (not isinstance(data, dict) or set(data) != {"prompt"}
-                or not isinstance(data["prompt"], str) or not data["prompt"].strip()):
-            return 400, {"error": "invalid_prompt"}
-        result = service.ask(app, data["prompt"])
-        if result.get("error") == "accounting_unconfirmed":
-            return 503, result
-        return (502 if "error" in result else 200), result
+        if not isinstance(data, dict):
+            return 400, {"error": "invalid_request"}
+        if url.path == D.BEGIN:
+            return 201, service.begin(app, data)
+        result = service.finish(app, data)
+        if result is None:
+            return 404, {"error": "not_pending"}
+        return 200, result
 
 
 def main():

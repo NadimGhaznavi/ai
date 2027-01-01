@@ -101,39 +101,67 @@ inside `issue` and the [adapter handoff](codex-adapter.md#one-request-during-a-r
 
 ## Inference
 
-The pilot authenticates a local key and resolves the provider token
-from operator configuration. Credentials stay outside the journal.
-[UC-03](UC-03.md) and [UC-04](UC-04.md) share only the durable attempt
-and the caller's identity.
+For [UC-03](UC-03.md), [Codex.ask](../../ai/interface/codex.py) keeps
+the prompt on the application side of the accounting API. The named
+[owner](analysis.md#inference) comes from authentication on every request.
+A failed database write, lost reply or malformed receipt must block
+dispatch. The [service](../../ai/activity/Inference.py) never calls a
+model. It assigns the UUID and acknowledges each committed write.
 
 ```json bmuml
 {
-  "type":"sequence","title":"Account for a request and look it up after restart",
+  "type":"sequence","title":"No receipt, no inference",
   "lifelines":[
-    {"id":"app","name":"Customer","modelId":"actor/client"},
-    {"id":"service","name":"Inference","modelId":"service/inference"},
+    {"id":"app","name":"Application","modelId":"actor/client"},
+    {"id":"client","name":"Codex adapter","modelId":"interface/codex"},
+    {"id":"service","name":"Accounting","modelId":"service/inference"},
     {"id":"db","name":"UsageDb","modelId":"interface/usage"},
-    {"id":"model","name":"Astra","modelId":"external/astra"}
+    {"id":"model","name":"Provider","modelId":"external/astra"}
   ],
   "messages":[
-    {"id":"ask","from":"app","to":"service","label":"Request text","modelId":"UC-03"},
-    {"id":"save","from":"service","to":"db","label":"Commit pending attempt"},
-    {"id":"send","from":"service","to":"model","label":"Submit once"},
-    {"id":"reply","from":"model","to":"service","label":"Finish with available usage","kind":"reply"},
-    {"id":"commit","from":"service","to":"db","label":"Commit outcome"},
-    {"id":"ok","from":"service","to":"app","kind":"reply","label":"Answer and ID"},
-    {"id":"error","from":"service","to":"app","kind":"reply","label":"Failure and ID"},
-    {"id":"inspect","from":"app","to":"service","label":"Check my usage","modelId":"UC-04"},
-    {"id":"read","from":"service","to":"db","label":"Read by owner and ID"},
-    {"id":"result","from":"service","to":"app","label":"Return own attempt","kind":"reply"}
+    {"id":"ask","from":"app","to":"client","label":"Ask","modelId":"UC-03"},
+    {"id":"begin","from":"client","to":"service","label":"Model and byte count"},
+    {"id":"save","from":"service","to":"db","label":"Insert pending","modelId":"entity/attempt"},
+    {"id":"deny","from":"client","to":"app","kind":"reply","label":"Block dispatch","modelId":"outcome/blocked"},
+    {"id":"ack","from":"service","to":"client","kind":"reply","label":"Pending ID"},
+    {"id":"send","from":"client","to":"model","label":"Submit once"},
+    {"id":"reply","from":"model","to":"client","kind":"reply","label":"Result and usage"},
+    {"id":"finish","from":"client","to":"service","label":"Outcome and ID"},
+    {"id":"commit","from":"service","to":"db","label":"Close owned pending row"},
+    {"id":"receipt","from":"service","to":"client","kind":"reply","label":"Confirm outcome"},
+    {"id":"ok","from":"client","to":"app","kind":"reply","label":"Result and ID"}
   ],
   "fragments":[{"operator":"alt","operands":[
-    {"guard":"answer saved","messageIds":["ok"]},
-    {"guard":"failure saved","messageIds":["error"]}
+    {"guard":"no valid receipt","messageIds":["deny"]},
+    {"guard":"pending confirmed and outcome saved","messageIds":["ack","send","reply","finish","commit","receipt","ok"]}
   ]}]
 }
 ```
 
-If the pending write fails, stop before dispatch. If the final commit is
-uncertain, give the caller the attempt ID and leave reconciliation to the
-[usage query](UC-04.md). Never automatically repeat the inference.
+The two writes commit independently. A lost final acknowledgement
+leaves the provider result uncertain to the caller. [UC-04](UC-04.md)
+can resolve it without inference after a restart. The database scopes
+every read and completion to the authenticated caller.
+
+```json bmuml
+{
+  "type":"sequence","title":"Check an unconfirmed attempt",
+  "lifelines":[
+    {"id":"app","name":"Application","modelId":"actor/client"},
+    {"id":"service","name":"Accounting","modelId":"service/inference"},
+    {"id":"db","name":"UsageDb","modelId":"interface/usage"}
+  ],
+  "messages":[
+    {"id":"inspect","from":"app","to":"service","label":"Check my usage","modelId":"UC-04"},
+    {"id":"read","from":"service","to":"db","label":"Read by owner and ID","modelId":"entity/attempt"},
+    {"id":"found","from":"service","to":"app","kind":"reply","label":"Pending or terminal"},
+    {"id":"missing","from":"service","to":"app","kind":"reply","label":"404"}
+  ],
+  "fragments":[{"operator":"alt","operands":[
+    {"guard":"owned","messageIds":["found"]},
+    {"guard":"absent or foreign","messageIds":["missing"]}
+  ]}]
+}
+```
+
+[API and deployment](../container.md) · [Isolation and restart checks](../../tests/test_inference.py)

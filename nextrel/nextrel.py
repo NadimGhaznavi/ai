@@ -188,7 +188,7 @@ def issue(queue, history, codex, show_metrics=False):
                 batch = generate(used | {name.casefold()}, codex, show_metrics)
                 save(queue, render(header, batch))
             except (CodexError, OSError, ValueError) as exc:
-                print(f"nextrel: Z issued. Refill failed: {exc}. Run again to retry.", file=sys.stderr)
+                print(f"nextrel: Z issued. Refill failed: {exc}", file=sys.stderr)
     finally:
         os.close(lock)
 
@@ -211,7 +211,8 @@ def main():
             return 0
         if not HISTORY.exists():
             raise ValueError("missing history. Restore it or run --init-history [PREVIOUS_HISTORY] once.")
-        issue(queue, HISTORY, Codex(), show_metrics="--metrics" in args)
+        client = Codex(accounting_file=Path.home() / ".config/ai/nextrel/accounting.json")
+        issue(queue, HISTORY, client, show_metrics="--metrics" in args)
     except (CodexError, OSError, ValueError) as exc:
         print(f"nextrel: {exc}", file=sys.stderr)
         return 1

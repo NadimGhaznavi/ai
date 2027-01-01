@@ -78,12 +78,12 @@ identifies the persistent records that enforce this rule across upgrades.
 
 ## Inference
 
-An authenticated application owns each [attempt](UC-03.md). It can
-[read the outcome](UC-04.md) without contacting the provider. The service
-measures provider time from dispatch to result, including local handling.
-The provider supplies token counts. Tokens alone cannot establish a Pro
-allowance charge. The pilot stores measurements, not conversation content.
-See the [sequence](design.md#inference).
+An enrolled application owns each [attempt](UC-03.md). Its local adapter
+controls dispatch. Accounting identifies the owner from its credential,
+reserves an attempt and accepts one outcome. A reservation can outlive
+the caller. Only the owner may complete it or [inspect it](UC-04.md).
+No one can infer zero consumption from an unfinished attempt. See the
+[design](design.md#inference) and [shared client](codex-adapter.md).
 
 ```json bmuml
 {
@@ -91,8 +91,8 @@ See the [sequence](design.md#inference).
   "title": "Who owns the attempt?",
   "participants": [
     {"id":"caller","type":"actor","name":"Customer","modelId":"actor/client"},
-    {"id":"entry","type":"boundary","className":"Private API"},
-    {"id":"control","type":"control","className":"Inference","modelId":"service/inference"},
+    {"id":"entry","type":"boundary","className":"App adapter","modelId":"interface/codex"},
+    {"id":"control","type":"control","className":"Accounting","modelId":"service/inference"},
     {"id":"attempt","type":"entity","className":"Attempt","modelId":"entity/attempt"}
   ],
   "links": [
@@ -102,8 +102,8 @@ See the [sequence](design.md#inference).
   ],
   "messages": [
     {"id":"infer","number":"1","link":"access","from":"caller","to":"entry","label":"Ask","modelId":"UC-03"},
-    {"id":"dispatch","number":"1.1","link":"request","from":"entry","to":"control","label":"Identify caller"},
-    {"id":"record","number":"1.2","link":"owner","from":"control","to":"attempt","label":"Record owner and outcome"},
+    {"id":"dispatch","number":"1.1","link":"request","from":"entry","to":"control","label":"Reserve for caller"},
+    {"id":"record","number":"1.2","link":"owner","from":"control","to":"attempt","label":"Record owner and pending state"},
     {"id":"inspect","number":"2","link":"access","from":"caller","to":"entry","label":"Review usage","modelId":"UC-04"},
     {"id":"query","number":"2.1","link":"request","from":"entry","to":"control","label":"Scope to caller"},
     {"id":"read","number":"2.2","link":"owner","from":"control","to":"attempt","label":"Read owned attempts"}

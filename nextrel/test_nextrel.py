@@ -1,4 +1,4 @@
-"""Run with python3 -B -m unittest -v in this directory. Never calls real Codex."""
+"""Run from the repository root with the test environment. Never calls real Codex."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout
 from dataclasses import fields
@@ -58,6 +58,20 @@ class NextRelTests(CodexStubTestCase):
             self.assertNotIn(private, stream)
         return record, stream[end:].lstrip()
 
+    def test_missing_accounting_blocks_refill_but_keeps_issued_z(self):
+        (self.home / ".config/ai/nextrel/accounting.json").unlink(missing_ok=True)
+        before = self.command()
+        self.assertEqual((before.returncode, before.stdout), (1, ""))
+        self.assertIn("accounting", before.stderr)
+        self.assertEqual(self.history.read_text(), "Alder\n")
+        self.assertFalse(self.queue.exists())
+        self.queue.write_text(HEADER + "| Z | Zebra |\n")
+        after = self.command()
+        self.assertEqual((after.returncode, after.stdout), (0, "Zebra\n"))
+        self.assertIn("Z issued. Refill failed", after.stderr)
+        self.assertEqual(self.history.read_text(), "Alder\nZebra\n")
+        self.assertFalse(self.call.exists())
+
     def test_metrics_on_empty_refill(self):
         run = self.command("--metrics")
         self.assertEqual((run.returncode, run.stdout), (0, "Aleaf\n"))
@@ -65,6 +79,19 @@ class NextRelTests(CodexStubTestCase):
         self.assertTrue(record["success"])
         self.assertEqual(rest, "")
         self.assertEqual((self.home / "calls").read_text(), "exec\n")
+
+    def test_no_accounting_for_second_attempt_keeps_z(self):
+        from ai.interface.UsageDb import UsageUnavailable
+        self.journal.begin.side_effect = [None, UsageUnavailable()]
+        self.queue.write_text(HEADER + "| Z | Zleaf |\n")
+        with self.assertLogs(level="ERROR"):
+            run = self.command()
+        self.assertEqual((run.returncode, run.stdout), (0, "Zleaf\n"))
+        self.assertIn("accounting", run.stderr)
+        self.assertEqual(self.history.read_text(), "Alder\nZleaf\n")
+        self.assertEqual(self.queue.read_text(), HEADER)
+        self.assertEqual((self.home / "calls").read_text(), "exec\n")
+        self.assertEqual(self.journal.finish.call_count, 1)
 
     def test_metrics_on_z_and_replacement(self):
         self.queue.write_text(HEADER + "| Z | Zleaf |\n")
@@ -74,6 +101,8 @@ class NextRelTests(CodexStubTestCase):
         first, rest = self.read_metrics(run.stderr)
         second, rest = self.read_metrics(rest)
         self.assertTrue(first["success"] and second["success"])
+        self.assertNotEqual(first["transaction_id"], second["transaction_id"])
+        self.assertEqual(self.journal.finish.call_count, 2)
         self.assertNotEqual(first["response_chars"], second["response_chars"])
         self.assertEqual(rest, "")
         self.assertEqual((self.home / "calls").read_text(), "exec\nexec\n")

@@ -84,7 +84,13 @@ entry and remove that row from the queue after checking.
 
 ## Codex
 
-Only generation needs the Codex CLI on PATH and an existing ChatGPT
+Each generation requires a committed accounting attempt, including a
+second request for replacements. Follow [client setup](../docs/container.md#client-setup)
+for the caller key and endpoint. A refusal leaves an empty queue untouched.
+An issued Z remains yours. If the final acknowledgement is missing,
+inspect the reported transaction before asking for another batch.
+
+Generation also needs the Codex CLI on PATH and an existing ChatGPT
 login. Check with `codex login status`. Tested with CLI 0.167.0.
 The call runs in a temporary directory with read-only sandboxing,
 ephemeral sessions and user configuration disabled. It requires ChatGPT
@@ -97,5 +103,5 @@ The [shared Codex adapter](../docs/up/codex-adapter.md) handles each
 request. Next Rel chooses the theme, checks the names and decides when
 to ask for replacements.
 
-Run `python3 -B -m unittest -v` from this directory for offline tests with
-a stub CLI and temporary files.
+Run `.venv/bin/python -B -m unittest nextrel.test_nextrel` from the repository
+root with the pinned test dependencies, loopback accounting and a stub CLI.

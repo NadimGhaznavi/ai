@@ -115,3 +115,49 @@ copies and in a ready pod. Test journal access through the application
 and check a missing credential is denied. Verify that the workload has
 no public route. Record the actual deployment in BMOps separately from
 the release. A local fixture cannot establish production readiness.
+
+## Iteration 3 · Require accounting before inference
+
+The architect chose per-application inference and one private accounting
+service. Replace the pilot prompt route. Include native [Next Rel](UC-02.md)
+refills. The risk is sending a prompt before the journal acknowledges the
+attempt or resending it after losing the final reply.
+
+For [UC-03](UC-03.md) start with a missing accounting configuration and
+a recording provider. Expect zero calls. Interrupt the final write after
+one call and require a visible transaction ID, no answer and no replay.
+Exercise both registered text requests and structured CLI refills. Check
+that Z stays issued. For [UC-04](UC-04.md) replace the listener, read
+through the owner and attempt a foreign read and write. Keep the journal
+free of prompts, answers and credentials. Review the native payload and
+the private image independently. No rollout or real model call is needed.
+
+### Assessment and release review for Fomalhaut
+
+The first [refill test](../../nextrel/test_nextrel.py) on the Linux tree
+based on Canopus (`88d191a`) issued a name from the stub with accounting
+absent. After moving dispatch behind a verified receipt it made zero
+calls. All 43 Python 3.13 tests passed with a disposable single-node
+Galera writer and a loopback service. A replacement listener retrieved
+the simulated registered request by ID. Missing completion confirmation
+withheld the answer without a second call. A different key could neither
+finish nor read the owner's attempt. A blocked replacement preserved Z.
+
+The [test suite](../../tests/test_inference.py) replaces centralized
+prompt handling with refusal of that retired route, client-side stream
+checks and two authenticated writes. Keep the CLI stub for structured
+refills and the provider stream fixture for registered text. Both need
+the same accounting checks. The installation suite exercised a separate
+client with the checkout absent. The local read-only Podman image ran
+as UID 65532 without provider modules. Its replacement read the same
+15-token synthetic record. The existing schema and grants suffice.
+
+[UC-01](UC-01.md) keeps the same viewer. Chrome rendered all 16 views,
+and the local and Pages model checks passed. The release changes the
+[client configuration](../container.md#client-setup) and removes the
+provider mount and egress from the [planned workload](../../deploy/README.md).
+The operator must coordinate the switch and deliver a Next Rel caller key
+before enabling refills. No live inference, multi-node failover, managed
+publication, production upgrade or K3s rollout was exercised. Check key
+delivery and both journal writes first at activation. Record the exact
+clean candidate and rerun evidence in the release checkpoint.

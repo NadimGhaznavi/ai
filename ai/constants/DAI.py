@@ -1,4 +1,4 @@
-"""Inventory for AI tools and the private inference service."""
+"""Inventory for AI tools and the private inference accounting service."""
 
 
 class DAI:

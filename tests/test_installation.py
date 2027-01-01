@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from tests.accounting import serve_accounting
 from scripts.install import Installation, MANIFEST, VERSION_MARKER
 
 
@@ -92,6 +93,7 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(self.old.read_text(), "Birch\nUniquexyz\n")
 
     def install_stub(self):
+        serve_accounting(self)
         stub = self.home / "codex"
         stub.write_text("""#!/usr/bin/python3
 import json, pathlib, string, sys
@@ -109,8 +111,8 @@ else:
         self.install_stub()
         (self.checkout / "nextrel").rename(self.home / "unused")
         (self.checkout / "sample.py").write_text(
-            "import sys\nfrom ai.interface.codex import Codex\n"
-            "if '--help' not in sys.argv: print(Codex().ask('test').response)\n")
+            "import sys\nfrom pathlib import Path\nfrom ai.interface.codex import Codex\n"
+            "if '--help' not in sys.argv: print(Codex(Path.home()/'.config/ai/nextrel/accounting.json').ask('test').response)\n")
         launcher = self.checkout / "bin/sample"
         launcher.write_text('#!/bin/bash\ncd "$(dirname "$0")/.." || exit 1\n'
                             'exec .venv/bin/python -EsB -m sample "$@"\n')
@@ -148,6 +150,9 @@ else:
         run = self.command("--metrics")
         self.assertEqual(run.stdout, "Atestxyz\n")
         self.assertTrue(json.loads(run.stderr)["success"])
+        self.assertEqual(json.loads(run.stderr)["transaction_id"],
+                         self.journal.finish.call_args.args[0]["transaction_id"])
+        self.assertFalse((self.dest / "ai/interface/UsageDb.py").exists())
         self.assertEqual(self.history.read_text().splitlines()[-1], "Atestxyz")
         self.assertEqual(self.queue.read_text().splitlines()[3], "| B | Btestxyz |")
 

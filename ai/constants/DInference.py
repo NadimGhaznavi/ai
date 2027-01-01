@@ -10,5 +10,6 @@ class DInference:
     MAX_BODY: Final = 64 * 1024
     MAX_STREAM: Final = 8 * 1024 * 1024
     HEALTH: Final = "/health"
-    INFER: Final = "/v1/inference"
+    BEGIN: Final = "/v1/attempts"
+    FINISH: Final = "/v1/attempts/finish"
     USAGE: Final = "/v1/usage"

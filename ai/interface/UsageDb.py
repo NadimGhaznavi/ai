@@ -19,8 +19,7 @@ class UsageDb:
             with DbMgr(**self.settings) as db:
                 if read:
                     return db.query(statement, params)
-                if db.execute(statement, params) != 1:
-                    raise UsageUnavailable()
+                return db.execute(statement, params)
         except (MySQLError, OSError) as exc:
             raise UsageUnavailable() from exc
 
@@ -28,13 +27,15 @@ class UsageDb:
         self._run("SELECT transaction_id FROM inference_attempt LIMIT 1", read=True)
 
     def begin(self, attempt):
-        self._run("""INSERT INTO inference_attempt
+        written = self._run("""INSERT INTO inference_attempt
             (application, transaction_id, started_at, model, prompt_bytes, status)
             VALUES (%(application)s, %(transaction_id)s, %(started_at)s,
                     %(model)s, %(prompt_bytes)s, 'pending')""", vars(attempt))
+        if written != 1:
+            raise UsageUnavailable()
 
-    def finish(self, attempt):
-        self._run("""UPDATE inference_attempt SET
+    def finish(self, outcome):
+        return self._run("""UPDATE inference_attempt SET
             finished_at=%(finished_at)s, status=%(status)s, error=%(error)s,
             effective_model=%(effective_model)s, provider_id=%(provider_id)s,
             response_bytes=%(response_bytes)s, duration_ms=%(duration_ms)s,
@@ -44,7 +45,7 @@ class UsageDb:
             output_tokens=%(output_tokens)s, reasoning_output_tokens=%(reasoning_output_tokens)s,
             total_tokens=%(total_tokens)s
             WHERE application=%(application)s AND transaction_id=%(transaction_id)s
-              AND status='pending'""", vars(attempt))
+              AND status='pending'""", outcome) == 1
 
     def usage(self, application, transaction_id=None):
         sql = """SELECT transaction_id, application, started_at, finished_at, status, error,

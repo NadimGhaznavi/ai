@@ -26,10 +26,6 @@ spec:
     ports: [{protocol: UDP, port: 53}, {protocol: TCP, port: 53}]
   - to: [{ipBlock: {cidr: 192.168.0.50/32}}]
     ports: [{protocol: TCP, port: 3306}]
-  - to:
-    - ipBlock: {cidr: 162.159.140.245/32}
-    - ipBlock: {cidr: 172.66.0.243/32}
-    ports: [{protocol: TCP, port: 443}]
 ---
 apiVersion: v1
 kind: Service
