@@ -1,0 +1,12 @@
+{
+  "workload": "inference",
+  "tag": "v0.2.0",
+  "runtime": "ai-v1",
+  "port": 8080,
+  "mount": "/run/ai",
+  "database": "ai",
+  "migration": "inference-v1",
+  "readiness": {"path": "/health", "components": ["http", "db-server"]},
+  "audience": "private",
+  "routes": []
+}

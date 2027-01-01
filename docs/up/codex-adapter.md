@@ -7,7 +7,8 @@
 A developer building a local mini-app needs one way to request text or
 structured data using their existing ChatGPT login. In
 [UC-02](UC-02.md), a developer cutting a release needs exactly one unused
-codename. A successful inference can still return a name they have used.
+codename. The [issuance design](design.md#issue-a-name) determines when to refill.
+A successful inference can still return a name they have used.
 
 The [adapter](../../ai/interface/codex.py) owns the interaction with the
 Codex CLI. Its `ask` method checks sign-in, runs at most one generation,
@@ -23,12 +24,12 @@ for specific initials. The adapter has no reason to read a release history.
   "type": "sequence",
   "title": "Next Rel requests candidate names",
   "lifelines": [
-    {"id": "app", "name": "Next Rel"},
-    {"id": "adapter", "name": "Codex adapter"},
-    {"id": "cli", "name": "Codex CLI"}
+    {"id": "app", "modelId": "app/nextrel", "name": "Next Rel"},
+    {"id": "adapter", "modelId": "interface/codex", "name": "Codex adapter"},
+    {"id": "cli", "modelId": "external/codex", "name": "Codex CLI"}
   ],
   "messages": [
-    {"id": "request", "from": "app", "to": "adapter", "label": "Ask with prompt and schema"},
+    {"id": "request", "modelId": "operation/ask", "from": "app", "to": "adapter", "label": "Ask with prompt and schema"},
     {"id": "check", "from": "adapter", "to": "cli", "label": "Check sign-in"},
     {"id": "status", "from": "cli", "to": "adapter", "label": "Login status", "kind": "reply"},
     {"id": "exec", "from": "adapter", "to": "cli", "label": "Request structured output"},
@@ -82,8 +83,11 @@ With `schema=...`, `response` holds decoded JSON. Otherwise it holds text.
 otherwise. A successful call means the adapter obtained a usable final
 message. The caller checks the schema and domain rules and decides on retries.
 
-Set `log_path="calls.jsonl"` on the client or one call to append a metrics
-record even on failure. Logging is off by default. An unwritable path sets
+Set `log_path` on the client or one call to append a metrics record even
+on failure. Use an absolute path in a writable, user-owned directory.
+The [sample launcher](local-apps.md#add-another-command) changes to the
+installation root, where a regular user cannot create a relative log.
+Logging is off by default. An unwritable path sets
 `metrics.log_failed` and never triggers a retry. The record includes the
 UTC start time, CLI thread ID when available, requested settings, exit codes,
 timeout status and error category. It omits prompts, answers, credentials,

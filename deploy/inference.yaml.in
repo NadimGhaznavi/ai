@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: inference, namespace: ai-prod}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: inference}}
+  template:
+    metadata: {labels: {app: inference}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      dnsPolicy: Default
+      terminationGracePeriodSeconds: 150
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values: [neuromancer, wintermute]
+      containers:
+      - name: inference
+        image: registry.lab.osoyalce.com/ai@@DIGEST@
+        ports: [{name: http, containerPort: 8080}]
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: "1", memory: 256Mi}
+        securityContext:
+          readOnlyRootFilesystem: true
+          allowPrivilegeEscalation: false
+          capabilities: {drop: ["ALL"]}
+        readinessProbe:
+          httpGet: {path: /health, port: http}
+          timeoutSeconds: 6
+          periodSeconds: 10
+        volumeMounts:
+        - {name: runtime, mountPath: /run/ai, readOnly: true}
+      volumes:
+      - name: runtime
+        projected:
+          defaultMode: 0440
+          sources:
+          - configMap:
+              name: settings-@RESOURCE@
+          - secret:
+              name: database-@RESOURCE@
+              items:
+              - {key: value, path: db-password}
+              - {key: ca.pem, path: ca.pem}
+          - secret:
+              name: ai-caller
+              items: [{key: key, path: ai-key}]
+          - secret:
+              name: ai-provider
+              items: [{key: access, path: ai-access}]

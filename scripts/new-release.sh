@@ -18,7 +18,7 @@ readonly python_command="python3"
 readonly dependency_rules=""
 readonly deployment_config=""
 readonly cmdb_checker="scripts/check-cmdb.py"
-readonly distribution="native"  # native, container or both
+readonly distribution="both"  # native, container or both
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
