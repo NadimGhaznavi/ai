@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31 @ 21:18
+
 ### Summary
 
 Applications can request a text answer through the private inference service
